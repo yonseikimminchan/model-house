@@ -1,1 +1,44 @@
-# model-house
+# 도면 모델하우스
+
+공개된 설계 도면을 치수대로 세운 아파트 3D 모형 웹앱입니다. 단지를 날아다니고, 원하는 층에 들어가 집 안을 걸어 봅니다.
+
+- 앱 주소: https://yonseikimminchan.github.io/model-house/
+- 홈 화면에 추가하면 인터넷 없이도 볼 수 있습니다. 새 판은 바뀐 파일만 받아 자동으로 바뀝니다.
+- 계정은 없고, 어떤 정보도 보내지 않습니다.
+- 개인이 만든 비공식 모형입니다. 분양 안내가 아닙니다.
+
+| 단지 | 폴더 | 근거 |
+| --- | --- | --- |
+| 송파 창의혁신 공공주택 | `songpa/` | 2023년 설계공모 당선안 도면(서울시 PROJECT SEOUL 공개, 설계 (주)피에이씨건축사사무소 외) |
+| 개포 구룡마을 주상복합(F2) | `guryong/` | 2026년 설계공모 당선안 도면 |
+
+설계 저작권은 각 설계자에게 있습니다. 도면 원본은 이 저장소에 없습니다. 추정한 부분은 각 단지 화면의 ‘도면 근거’에 적었습니다.
+
+## 고치는 곳
+
+| 무엇을 | 어디서 |
+| --- | --- |
+| 첫 화면 | `src/home.html` |
+| 단지 목록(이름, 소개, 바로 가기) | `src/list.json`, 표지 사진 `thumbs/<단지>.jpg` |
+| 단지 화면 틀 | `src/<단지>/page.html` |
+| 실내·외관·단지 모형 | `<단지>/build.js`, `ext.js`, `site.js`, `world.js` |
+| 조작과 안내 | `<단지>/app.js`, 카메라와 빛은 `view.js`, 동·호 배치는 `plan.js` |
+| 평면·층·배치 자료 | `<단지>/data/` |
+| 오프라인·업데이트·설치 안내 | `web.js`, `sw.js`, `src/web.css`, `src/complex.css` |
+| 아이콘 | `src/icons.py` |
+
+`index.html`, `<단지>/index.html`, `app.webmanifest`, `files.json`은 자동으로 만들어지므로 직접 고치지 않습니다.
+
+새 단지는 `<단지>/`에 모형 파일을, `src/<단지>/page.html`에 화면 틀을 넣고 `src/list.json`에 한 항목을 더하면 됩니다.
+
+## 새 판 내기
+
+```
+python3 src/build.py --note "무엇이 바뀌었는지 한 줄"
+python3 src/test/offline_update.py
+git add -A && git commit -m "…" && git push
+```
+
+`main`에 올리면 GitHub Pages가 게시합니다. `--note`에 적은 문장이 앱의 업데이트 알림에 나옵니다. Claude 아티팩트에 올릴 파일은 `python3 src/build.py --artifact songpa 폴더`로 만듭니다.
+
+3D 엔진은 [three.js](https://threejs.org) r170(MIT, `lib/three-LICENSE.txt`)입니다.

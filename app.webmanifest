@@ -1,0 +1,58 @@
+{
+ "id": "./",
+ "name": "도면 모델하우스",
+ "short_name": "모델하우스",
+ "description": "설계 도면을 치수대로 세운 아파트 3D 모형",
+ "lang": "ko",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "background_color": "#fbfbf8",
+ "theme_color": "#fbfbf8",
+ "categories": [
+  "lifestyle",
+  "education"
+ ],
+ "icons": [
+  {
+   "src": "icons/192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "icons/512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "icons/mask.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ],
+ "shortcuts": [
+  {
+   "name": "송파 창의혁신 공공주택",
+   "url": "./songpa/",
+   "icons": [
+    {
+     "src": "icons/192.png",
+     "sizes": "192x192",
+     "type": "image/png"
+    }
+   ]
+  },
+  {
+   "name": "개포 구룡마을 주상복합(F2)",
+   "url": "./guryong/",
+   "icons": [
+    {
+     "src": "icons/192.png",
+     "sizes": "192x192",
+     "type": "image/png"
+    }
+   ]
+  }
+ ]
+}

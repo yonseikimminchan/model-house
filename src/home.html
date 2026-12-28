@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>도면 모델하우스</title>
+<meta name="description" content="공개된 설계 도면을 치수대로 세운 아파트 3D 모형. 단지를 날아다니고, 집 안에 들어가 걸어 봅니다.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+@HEAD@
+<style>
+/* 모형 화면(회백색 스튜디오, 배치도의 주황)과 같은 색을 쓴다 */
+:root{color-scheme:light;--panel:#fbfbf8;--ink:#1f2522;--sub:#5d655f;--line:#dfe2da;--soft:#eff1ea;--acc:#d9701a;--acct:#b45610;--accink:#fff}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--panel:#1b2022;--ink:#eef1ec;--sub:#a9b2ac;--line:#343b3d;--soft:#272e30;--acc:#f0913a;--acct:#f0913a;--accink:#1b1206}}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--panel);color:var(--ink);font:16px/1.6 "Apple SD Gothic Neo","Pretendard","Noto Sans KR","Malgun Gothic",system-ui,sans-serif;-webkit-text-size-adjust:100%;word-break:keep-all;overflow-wrap:anywhere}
+button{font:inherit;color:inherit;cursor:pointer;background:none;border:0;padding:0}a{color:inherit;text-decoration:none}[hidden]{display:none!important}
+:focus-visible{outline:3px solid var(--acc);outline-offset:3px;border-radius:6px}
+main,header{max-width:1120px;margin:0 auto;padding-inline:max(20px,env(safe-area-inset-left)) max(20px,env(safe-area-inset-right))}
+header{padding-top:calc(28px + env(safe-area-inset-top,0px));padding-bottom:22px}
+h1{margin:0;font-size:clamp(30px,7.5vw,44px);line-height:1.15;letter-spacing:-.04em;font-weight:800;text-wrap:balance}
+header p{margin:10px 0 0;color:var(--sub);max-width:34em}
+.house{display:grid;gap:18px;padding-bottom:36px}
+.house .pic{display:block;position:relative;border-radius:18px;overflow:hidden;background:var(--soft);aspect-ratio:4/3}
+.house img{display:block;width:100%;height:100%;object-fit:cover}
+.house h2{margin:0;font-size:clamp(23px,5.6vw,30px);line-height:1.25;letter-spacing:-.03em;font-weight:800}
+.house .f{margin:6px 0 0;font-weight:600}.house .b{margin:2px 0 0;color:var(--sub);font-size:14.5px}
+.go{display:flex;align-items:center;justify-content:center;min-height:54px;margin-top:18px;border-radius:14px;background:var(--acc);color:var(--accink);font-weight:800;font-size:17px}
+.sc{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.sc a{display:flex;align-items:center;min-height:44px;padding:0 15px;border-radius:12px;background:var(--soft);font-weight:700;font-size:15px}
+.info{display:grid;gap:26px;border-top:1px solid var(--line);padding-top:24px;padding-bottom:calc(36px + env(safe-area-inset-bottom,0px))}
+.info h2{margin:0 0 6px;font-size:16px;font-weight:800}.info p{margin:0;font-size:14.5px;color:var(--sub);max-width:44em}.info p+p{margin-top:8px}
+@media(min-width:820px){.house{grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:32px;align-items:end}.info{grid-template-columns:1fr 1fr;gap:48px}}
+@media(prefers-reduced-motion:no-preference){.house img{transition:transform .5s cubic-bezier(.2,.7,.2,1)}@media(hover:hover){.house .pic:hover img{transform:scale(1.025)}}}
+@CSS@
+</style>
+</head>
+<body>
+@SB@
+<div id="appbar" role="status" hidden></div>
+<header><h1>도면 모델하우스</h1><p>공개된 설계 도면을 치수대로 세웠습니다. 단지를 날아다니다가 마음에 드는 층에 들어가 집 안을 걸어 보세요.</p></header>
+<main>
+@LIST@
+<div class="info">
+  <section id="appst"></section>
+  <section><h2>알아두실 점</h2>
+    <p>개인이 만든 비공식 모형입니다. 분양 안내가 아니며, 사업 시행자나 설계사무소가 만든 자료도 아닙니다.</p>
+    <p>공모안 도면을 읽어 만들어 실제 시공과 다를 수 있습니다. 도면에 없는 부분은 추정했고, 무엇을 추정했는지는 각 단지의 ‘도면 근거’에 적었습니다. 설계 저작권은 각 설계자에게 있습니다.</p>
+  </section>
+</div>
+</main>
+@SCRIPT@
+</body>
+</html>

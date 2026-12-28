@@ -1,0 +1,7 @@
+/* 알림 줄, 설치 안내, iOS 상태바 띠 */
+#appbar{display:flex;align-items:center;gap:4px;padding:4px max(6px,env(safe-area-inset-right)) 4px max(20px,env(safe-area-inset-left));background:var(--soft);border-bottom:1px solid var(--line);font-size:14.5px;line-height:1.45}
+#appbar p{margin:8px 0;flex:1}#appbar button{flex:none;min-width:44px;min-height:44px;padding:0 10px;font-weight:700;color:var(--acct)}#appbar button:last-child{color:var(--sub);font-size:20px;font-weight:400;padding:0}
+#appst ol{margin:12px 0 0;padding-inline-start:20px;font-size:15px;line-height:1.75}
+#appst button{min-height:46px;margin-top:12px;padding:0 18px;border-radius:12px;background:var(--soft);font-weight:700;font-size:15px}#appst .pri{background:var(--ink);color:var(--panel)}#appst button+button{margin-inline-start:8px}
+#sb{display:none}.ios #sb{display:block;position:fixed;inset:0 0 auto 0;height:calc(12px + env(safe-area-inset-top,0px));background-color:var(--panel);z-index:80;pointer-events:none}
+.ios #appbar{margin-top:calc(12px + env(safe-area-inset-top,0px))}.ios #appbar:not([hidden])+header{padding-top:20px}
