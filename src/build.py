@@ -36,7 +36,7 @@ card=lambda i,c:f'''<article class="house">
     <a class="go" href="{c['id']}/">들어가기</a>
     <div class="sc">{''.join(f'<a href="{E(u)}">{E(t)}</a>' for t,u in c['links'])}</div></div>
 </article>'''
-D='공개된 설계 도면을 치수대로 세운 아파트 3D 모형. 단지를 날아다니고, 집 안에 들어가 걸어 봅니다.'
+D='설계 도면을 치수대로 세운 아파트 3D 모형. 단지를 날아다니고, 집 안에 들어가 걸어 봅니다.'
 w=rd(SRC,'home.html')
 for a,b in (('@HEAD@',head('',NAME,D,'thumbs/og.jpg','')),('@CSS@',rd(SRC,'web.css')),('@SB@',SB),('@LIST@','\n'.join(card(i,c) for i,c in enumerate(LIST))),('@SCRIPT@',script(''))): w=one(w,a,b)
 P={'index.html':w}
@@ -47,7 +47,7 @@ for c in LIST:
     w=one(w,m[0],f'<meta name="description" content="{E(d)}">'); w=one(w,'maximum-scale=1">','maximum-scale=1,viewport-fit=cover">')
     w=one(w,'</head>',head('../',c['name']+' · '+NAME,d,'thumbs/og.jpg',c['id']+'/')+'\n</head>'); w=one(w,'<body>\n','<body>\n'+SB+'\n')
     w=re.sub(r'(<header><h1>.*?</h1>)',r'\1<a class="home" href="../">단지 목록</a>',w,count=1); assert 'class="home"' in w
-    # 세 단지는 한 앱이다: 어느 단지에서든 다른 단지로 바로 건너간다
+    # 모든 단지는 한 앱이다: 어느 단지에서든 다른 단지로 바로 건너간다
     w=one(w,'</header>','<nav class="cx" aria-label="다른 단지로 이동">'+''.join(f'<a href="../{q["id"]}/"'+(' aria-current="page"' if q is c else '')+f'>{E(q["short"])}</a>' for q in LIST)+'</nav></header>')
     w=re.sub(r'<title>.*?</title>',f'<title>{E(c["name"])} · {NAME}</title>',w,count=1); w=one(w,'<div id="load"><h1>',f'<div id="load"><b class="ap">{NAME}</b><h1>')
     w=one(w,'<script type="module" src="app.js"></script>','<style>\n'+rd(SRC,'complex.css')+'</style>\n'+script('../')+'\n<script type="module" src="app.js"></script>'); P[c['id']+'/index.html']=w

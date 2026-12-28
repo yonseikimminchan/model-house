@@ -1,6 +1,6 @@
 # 도면 모델하우스
 
-공개된 설계 도면을 치수대로 세운 아파트 3D 모형 웹앱입니다. 단지를 날아다니고, 원하는 층에 들어가 집 안을 걸어 봅니다.
+설계 도면을 치수대로 세운 아파트 3D 모형 웹앱입니다. 단지를 날아다니고, 원하는 층에 들어가 집 안을 걸어 봅니다.
 
 - 앱 주소: https://yonseikimminchan.github.io/model-house/
 - 홈 화면에 추가하면 인터넷 없이도 볼 수 있습니다. 새 판은 바뀐 파일만 받아 자동으로 바뀝니다.
@@ -12,8 +12,9 @@
 | 송파 창의혁신 공공주택 | `songpa/` | 2023년 설계공모 당선안 도면(서울시 PROJECT SEOUL 공개, 설계 (주)피에이씨건축사사무소 외) |
 | 개포 구룡마을 주상복합(F2) | `guryong/` | 2026년 설계공모 당선안 도면 |
 | 동작구수방사 공공주택 | `dongjak/` | LH 공공분양 팸플릿과 입주자모집공고문, 주변 1km는 지도 자료 © OpenStreetMap contributors(ODbL) |
+| 디에이치 반포124(반포주공1단지 1·2·4주구) | `banpo/` | 재건축 조합의 설명 자료(배치도, 단위세대 평면, 동호배치표, 분양면적표, 커뮤니티 계획), 주변 1km는 지도 자료 © OpenStreetMap contributors(ODbL) |
 
-설계 저작권은 각 설계자에게 있습니다. `dongjak/data/`의 `around.png`와 `site.json` 가운데 주변 땅·건물·다리 자료는 [OpenStreetMap](https://www.openstreetmap.org/copyright)에서 옮긴 것으로 ODbL을 따릅니다. 도면 원본은 이 저장소에 없습니다. 추정한 부분은 각 단지 화면의 ‘도면 근거’에 적었습니다.
+설계 저작권은 각 설계자에게 있습니다. `dongjak/data/`의 `around.png`와 `site.json` 가운데 주변 땅·건물·다리 자료, `banpo/data/`의 `around.png`·`hmap.png` 전체와 `ground.png`의 단지 바깥, `site.json`의 주변 건물(`X`)은 [OpenStreetMap](https://www.openstreetmap.org/copyright)에서 옮긴 것으로 ODbL을 따릅니다. 도면 원본은 이 저장소에 없습니다. 추정한 부분은 각 단지 화면의 ‘도면 근거’에 적었습니다.
 
 ## 고치는 곳
 
@@ -25,6 +26,7 @@
 | 실내·외관·단지 모형 | `<단지>/build.js`, `ext.js`, `site.js`, `world.js` |
 | 조작과 안내 | `<단지>/app.js`, 카메라와 빛은 `view.js`, 동·호 배치는 `plan.js`, 실내 미니 지도는 `mini.js`, 승강기 문과 카 내부는 `lift.js` |
 | 평면·층·배치 자료 | `<단지>/data/` |
+| 반포124의 커뮤니티 시설 | `banpo/comm.js`, 제목 글꼴 `banpo/data/gowun.woff2`(고운바탕, OFL, `lib/gowun-batang-OFL.txt`) |
 | 오프라인·업데이트·설치 안내 | `web.js`, `sw.js`, `src/web.css`, `src/complex.css` |
 | 아이콘 | `src/icons.py` |
 | 송파·구룡 승강기 숫자 글꼴 | `src/font/lift_font.py`(획으로 그려 `data/lift_*.woff2`를 만든다) |

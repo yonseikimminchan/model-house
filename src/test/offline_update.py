@@ -28,6 +28,7 @@ with sync_playwright() as p:
     pg.click('.go >> nth=0'); model(pg); ok(pg.inner_text('#info h2')=='전체 단지','오프라인 단지 열기 '+pg.url); ok(not ext,f'바깥 주소를 쓰지 않음 {ext[:2]}')
     pg.evaluate("__app.openF('216',7)"); ok('216동 7층' in pg.inner_text('#info h2'),'오프라인 층 보기'); pg.click('#side .home'); pg.wait_for_selector('.house'); ok(True,'단지 목록으로 돌아가기'); pg.click('.go >> nth=1'); model(pg); ok('guryong' in pg.url and pg.inner_text('#info h2')!='','오프라인 두 번째 단지 열기 '+pg.inner_text('#side h1')); pg.goto(U)
     pg.goto(U+'dongjak/#b-102-20'); model(pg); ok('102동 20층' in pg.inner_text('#info h2'),'오프라인 세 번째 단지 층 보기 '+pg.inner_text('#side h1')); pg.goto(U)
+    pg.goto(U+'banpo/#b-115-20'); model(pg); ok('115동' in pg.inner_text('#hd') and '20층' in pg.inner_text('.pick'),'오프라인 네 번째 단지 층 보기 '+pg.inner_text('.pick').split(chr(10))[0]); pg.evaluate("__app.toUnit('84B','walk')"); ok('84B' in pg.inner_text('#hd'),'오프라인 세대 걷기'); pg.click('header h1'); pg.click('header .home'); pg.wait_for_selector('.house'); ok(True,'네 번째 단지에서 목록으로')
     pg.goto(U+'songpa'); pg.wait_for_url(U+'songpa/'); ok(True,'주소 끝 / 빠져도 열림'); model(pg); pg.goto(U)
     # 새 판
     V=TMP+'/v2'; shutil.copytree(R,V,ignore=IG); f=V+'/songpa/app.js'; t=open(f).read(); assert t.count('<h2>전체 단지</h2>')==1; open(f,'w').write(t.replace('<h2>전체 단지</h2>','<h2>전체 단지(새 판)</h2>')); print(subprocess.run([sys.executable,V+'/src/build.py','--note','시험용 새 판입니다.'],capture_output=True,text=True).stdout.strip())
