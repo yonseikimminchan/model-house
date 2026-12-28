@@ -47,6 +47,9 @@ for c in LIST:
     w=one(w,m[0],f'<meta name="description" content="{E(d)}">'); w=one(w,'maximum-scale=1">','maximum-scale=1,viewport-fit=cover">')
     w=one(w,'</head>',head('../',c['name']+' · '+NAME,d,'thumbs/og.jpg',c['id']+'/')+'\n</head>'); w=one(w,'<body>\n','<body>\n'+SB+'\n')
     w=re.sub(r'(<header><h1>.*?</h1>)',r'\1<a class="home" href="../">단지 목록</a>',w,count=1); assert 'class="home"' in w
+    # 세 단지는 한 앱이다: 어느 단지에서든 다른 단지로 바로 건너간다
+    w=one(w,'</header>','<nav class="cx" aria-label="다른 단지로 이동">'+''.join(f'<a href="../{q["id"]}/"'+(' aria-current="page"' if q is c else '')+f'>{E(q["short"])}</a>' for q in LIST)+'</nav></header>')
+    w=re.sub(r'<title>.*?</title>',f'<title>{E(c["name"])} · {NAME}</title>',w,count=1); w=one(w,'<div id="load"><h1>',f'<div id="load"><b class="ap">{NAME}</b><h1>')
     w=one(w,'<script type="module" src="app.js"></script>','<style>\n'+rd(SRC,'complex.css')+'</style>\n'+script('../')+'\n<script type="module" src="app.js"></script>'); P[c['id']+'/index.html']=w
 files=['web.js','app.webmanifest','lib/three.module.min.js']+['icons/'+f for f in sorted(os.listdir(os.path.join(ROOT,'icons')))]+['thumbs/'+c['id']+'.jpg' for c in LIST]
 for c in LIST: files+=sorted(f"{c['id']}/{f}" for f in os.listdir(os.path.join(ROOT,c['id'])) if f.endswith('.js'))+sorted(f"{c['id']}/data/{f}" for f in os.listdir(os.path.join(ROOT,c['id'],'data')))

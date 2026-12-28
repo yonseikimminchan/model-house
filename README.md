@@ -23,7 +23,7 @@
 | 단지 목록(이름, 소개, 바로 가기) | `src/list.json`, 표지 사진 `thumbs/<단지>.jpg` |
 | 단지 화면 틀 | `src/<단지>/page.html` |
 | 실내·외관·단지 모형 | `<단지>/build.js`, `ext.js`, `site.js`, `world.js` |
-| 조작과 안내 | `<단지>/app.js`, 카메라와 빛은 `view.js`, 동·호 배치는 `plan.js` |
+| 조작과 안내 | `<단지>/app.js`, 카메라와 빛은 `view.js`, 동·호 배치는 `plan.js`, 실내 미니 지도는 `mini.js` |
 | 평면·층·배치 자료 | `<단지>/data/` |
 | 오프라인·업데이트·설치 안내 | `web.js`, `sw.js`, `src/web.css`, `src/complex.css` |
 | 아이콘 | `src/icons.py` |

@@ -51,7 +51,7 @@ export class View {
     std('lamp', { emissive: 0xffd9a0, emissiveIntensity: .9 }); std('ceil', { color: 0xffffff, roughness: 1, emissive: 0xfffaf4, emissiveIntensity: .34 }); std('lite', { emissive: 0xfff1dc, emissiveIntensity: 2.2 });
     m.glass = new THREE.MeshStandardMaterial({ color: 0xcfe2e4, roughness: .03, metalness: .1, transparent: true, opacity: .2, depthWrite: false, side: THREE.DoubleSide }); m.glass.noShadow = 1;
     const tileT = tiles([206, 208, 206], 4, 4, 'rgba(150,150,146,.9)', .03); std('tile', { roughness: .4, map: this.tex(tileT, 1.2) }); std('f_tile', { roughness: .36, map: this.tex(tileT, 1.2) }, 1);
-    std('f_wood', { roughness: .5, map: this.tex(planks([204, 170, 128], 12, 1, 'rgba(96,64,36,.5)', .11), 1.5) }, 1);
+    std('f_wood', { roughness: .5, map: this.tex(planks([207, 196, 182], 12, 1, 'rgba(110,98,86,.42)', .045), 1.5) }, 1);
     std('f_stone', { roughness: .32, map: this.tex(tiles([200, 197, 189], 2, 2, 'rgba(140,136,126,.9)', .03, 6000), 1.2) }, 1); std('f_cream', { roughness: .5, map: this.tex(tiles([221, 213, 197], 2, 4, 'rgba(176,164,142,.8)', .025, 5000), 1.2, 2.4) }, 1);
     std('f_deck', { roughness: .8, map: this.tex(planks([198, 142, 88], 8, 1, 'rgba(60,34,16,.85)', .1), 1.12) }, 1); std('f_dtile', { roughness: .8, map: this.tex(parquet([204, 158, 122]), 2.4) }, 1);
     std('f_btile', { roughness: .7, map: this.tex(tiles([176, 178, 174], 4, 4, 'rgba(120,122,118,.9)', .05, 5000), 1.6) }, 1); std('f_lounge', { roughness: .6, map: this.tex(tiles([214, 212, 204], 2, 2, 'rgba(160,158,150,.8)', .02, 16000), 1.6) }, 1);
@@ -84,7 +84,7 @@ export class View {
     this.plate = plate; const wd = !!at.world; this.root.position.set(at.x || 0, at.y || 0, at.z || 0); this.root.rotation.y = 0; if (at.rot) { this.root.rotation.y = Math.PI / 2; this.root.position.z += at.W; }
     this.clear();
     this.facade(facade); const mk = (g, name) => { const G = new THREE.Group(); G.name = name; for (const k in g) { const s = g[k], B = new THREE.BufferGeometry(); B.setAttribute('position', new THREE.Float32BufferAttribute(s.p, 3)); B.setAttribute('normal', new THREE.Float32BufferAttribute(s.n, 3)); B.setAttribute('uv', new THREE.Float32BufferAttribute(s.u, 2)); B.setAttribute('color', new THREE.Float32BufferAttribute(s.c, 3)); B.setIndex(s.p.length / 3 > 65535 ? new THREE.Uint32BufferAttribute(s.i, 1) : new THREE.Uint16BufferAttribute(s.i, 1)); if (!this.mats[k]) console.warn('재질 없음', k); const M = new THREE.Mesh(B, this.mats[k] || this.mats.matte); M.castShadow = !this.mats[k]?.noShadow; M.receiveShadow = true; M.name = k; if (k === 'glass') M.renderOrder = 3; G.add(M); } this.root.add(G); return G; };
-    this.arch = mk(built.arch, 'arch'); this.furn = mk(built.furn, 'furn'); this.top = mk(built.top, 'top');
+    this.arch = mk(built.arch, 'arch'); this.furn = mk(built.furn, 'furn'); this.top = mk(built.top, 'top'); this.doors = built.doors.map(d => { const o = { d, t: 1, G: mk(d.g, 'door') }; o.G.position.set(d.x, 0, d.z); this.poseDoor(o); return o; });
     for (const m of this.top.children) { m.onBeforeShadow = (a, b, c, sc, g) => { if (sc === this.sky.shadow.camera) g.setDrawRange(0, 0); }; m.onAfterShadow = (a, b, c, sc, g) => g.setDrawRange(0, Infinity); }
     const y = -.29;
     this.ensureGround();
@@ -94,6 +94,10 @@ export class View {
     if (!at.keep) { this.setWorld(wd); this.fit(c, Rr); }
   }
   ensureGround() { if (!this.ground) { const t = new THREE.CanvasTexture(cv(512, 512, (g) => { const q = g.createRadialGradient(256, 256, 60, 256, 256, 256); q.addColorStop(0, '#fff'); q.addColorStop(.55, '#fff'); q.addColorStop(1, '#000'); g.fillStyle = q; g.fillRect(0, 0, 512, 512); })); this.ground = new THREE.Mesh(new THREE.CircleGeometry(1, 64), new THREE.MeshStandardMaterial({ roughness: 1, alphaMap: t, transparent: true })); this.ground.rotation.x = -Math.PI / 2; this.ground.receiveShadow = true; this.ground.renderOrder = -1; this.scene.add(this.ground); } }
+  // 문: t=1 열림, 0 닫힘
+  poseDoor(o) { const t = o.t; if (o.d.vis) o.G.visible = (o.d.vis === 'open') === t > .5; else o.G.rotation.y = o.d.a * t * t * (3 - 2 * t); }
+  doorsTo(t) { for (const o of this.doors || []) { o.t = t; o.near = 0; this.poseDoor(o); } this.invalidate(1); }
+  doorStep(dt, want) { let mv = false, end = false; for (const o of this.doors || []) { const g = want(o) ? 1 : 0; if (o.t === g) continue; mv = true; o.t = g > o.t ? Math.min(g, o.t + dt * 2.8) : Math.max(g, o.t - dt * 2.8); end ||= o.t === g; this.poseDoor(o); } if (mv) this.invalidate(end); return mv; }
   clear() { for (const o of [...this.root.children]) { if (o === this.pick) continue; o.traverse(x => x.geometry?.dispose()); this.root.remove(o); } }
   setWorld(w) { this.world = w; this.dome.visible = w; this.scene.fog = w ? this.fog || (this.fog = new THREE.Fog(0xdfe6ea, 900, 3600)) : null; if (this.ground) this.ground.visible = !w; }
   fit(c, R) { // 그림자가 덮는 범위

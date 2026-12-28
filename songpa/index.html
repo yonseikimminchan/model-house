@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<title>송파 창의혁신 3D 모델하우스</title>
+<title>송파 창의혁신 공공주택 · 도면 모델하우스</title>
 <meta name="description" content="송파 창의혁신 공공주택 설계 도면을 치수대로 세운 3D 모형. 21개 동 · 세대 17타입. 단지 전체, 동, 층을 오가며 보고 집 안을 걸어 봅니다.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <style>
@@ -49,7 +49,9 @@ button,input{font:inherit;color:inherit}button{cursor:pointer;background:none;bo
 #stick i{position:absolute;left:33px;top:33px;width:50px;height:50px;border-radius:50%;background:#1f2522;opacity:.85}
 #alt{position:absolute;right:20px;bottom:26px;display:grid;gap:8px}#alt button{width:64px;height:58px;border-radius:14px;background:var(--panel);font-weight:800;box-shadow:0 2px 14px rgba(20,28,24,.18);touch-action:none;user-select:none;-webkit-user-select:none}
 #act{position:absolute;left:50%;bottom:34px;transform:translateX(-50%);min-height:52px;padding:0 24px;border-radius:14px;background:var(--acc);color:var(--accink);font-weight:800;font-size:17px;box-shadow:0 4px 20px rgba(20,28,24,.3);white-space:nowrap}
-#exit{position:absolute;right:18px;top:16px;min-height:44px;padding:0 18px;border-radius:12px;background:var(--panel);font-weight:700;box-shadow:0 2px 14px rgba(20,28,24,.18)}
+#cmp{position:absolute;right:18px;top:16px;width:104px;height:104px;border-radius:50%;box-shadow:0 2px 14px rgba(20,28,24,.18);pointer-events:none}#cmp svg{display:block;width:100%;height:100%}#cmp circle{fill:var(--panel)}#cmp text{font-size:15px;font-weight:800;fill:var(--ink);text-anchor:middle;dominant-baseline:central}#cmp .n{fill:#d8431f}#cmp .s{fill:var(--sub);opacity:.55}#cmp text.n{fill:#d8431f}
+#wk{position:absolute;right:18px;top:16px;display:grid;justify-items:end;gap:10px;pointer-events:none;z-index:2}#wk>div{display:flex;gap:8px}#wk button{pointer-events:auto}#exit,#door{min-height:44px;padding:0 18px;border-radius:12px;background:var(--panel);font-weight:700;white-space:nowrap;box-shadow:0 2px 14px rgba(20,28,24,.18)}
+#mini{background:rgba(251,251,248,.93);color:#1f2522;border-radius:14px;padding:6px 8px 8px;box-shadow:0 2px 14px rgba(20,28,24,.2)}#mini canvas{display:block}#minit{display:block;font-size:12.5px;line-height:1.5;font-weight:700;text-align:start;margin:0 0 3px 2px}
 #pick{position:absolute;left:50%;bottom:98px;transform:translateX(-50%);background:var(--panel);border-radius:16px;padding:12px;box-shadow:0 6px 30px rgba(20,28,24,.35);width:min(328px,calc(100% - 32px))}#pick b{display:block;margin:0 4px 8px}#pick div{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}#pick button{height:46px;border-radius:10px;background:var(--soft);font-weight:700;font-size:16px}#pick [aria-current]{background:var(--ink);color:var(--panel)}
 #lift{position:absolute;inset:0;background:#171b1a;color:#fff;display:grid;place-content:center;text-align:center;z-index:5}#lift b{font-size:72px;line-height:1;letter-spacing:-.04em;font-variant-numeric:tabular-nums}#lift span{margin-top:10px;color:#b9c1bb}
 #hint{position:absolute;left:50%;top:78px;transform:translateX(-50%);background:rgba(31,37,34,.88);color:#fff;font-size:14px;font-weight:600;padding:8px 14px;border-radius:10px;max-width:calc(100% - 32px);text-align:center;pointer-events:none}
@@ -59,7 +61,8 @@ button,input{font:inherit;color:inherit}button{cursor:pointer;background:none;bo
   <div id="labels" aria-hidden="true"></div>
   <div id="tag" hidden><h2 id="tt"></h2><p id="ts"></p></div>
   <div id="lvs" class="seg" role="group" aria-label="보기 단계"><button data-lv="site">단지</button><button data-lv="bldg">동</button><button data-lv="floor">단층</button></div>
-  <button id="exit" hidden></button>
+  <div id="cmp" hidden role="img" aria-label="나침반: 북·동·남·서 방향"><svg viewBox="-50 -50 100 100"><circle r="48"/><g><path class="n" d="M0 -23L7 0H-7Z"/><path class="s" d="M0 23L7 0H-7Z"/></g><text class="n">북</text><text>동</text><text>남</text><text>서</text></svg></div>
+  <div id="wk"><div><button id="door" hidden></button><button id="exit" hidden></button></div><button id="mini" hidden aria-expanded="false" aria-label="이 층의 작은 지도. 누르면 커집니다"><span id="minit"></span><canvas></canvas></button></div>
   <div id="hint" hidden></div>
   <nav id="flr" aria-label="층 고르기" hidden></nav>
   <div id="stick" hidden aria-label="이동 조이스틱"><i></i></div>
@@ -102,14 +105,14 @@ input[type=range]{-webkit-appearance:none;appearance:none;height:44px;background
   body:not(.fp) #stage{inset:0 0 176px 0}#side{inset:auto 0 0 0;width:auto;height:196px;border:0;border-radius:18px 18px 0 0;box-shadow:0 -3px 18px rgba(20,28,24,.2);transition:height .25s;overflow:hidden}
   #side.open{height:82%;overflow-y:auto}#grab{display:grid;place-content:center;width:100%;height:26px;position:sticky;top:0;background:var(--panel);z-index:2}#grab::before{content:"";width:44px;height:5px;border-radius:3px;background:var(--line)}
   #side header{padding:0 18px 8px}#side header p{display:none}#side header h1{font-size:16px}
-  #info h2{font-size:26px}#tag{left:12px;top:12px;padding:7px 11px;gap:6px;max-width:calc(100% - 118px);overflow:hidden}#tag h2{font-size:16px}#tag p{font-size:13.5px}#exit{top:12px;right:12px}#hint{top:70px}#lvs{top:12px}#lvs button{padding:0 18px}#flr{right:8px;width:48px}#flr .fl{max-height:32vh}#alt{right:12px;bottom:34px}#act{bottom:166px;font-size:16px}#pick{bottom:226px;max-height:44vh;overflow:auto}
+  #info h2{font-size:26px}#tag{left:12px;top:12px;padding:7px 11px;gap:6px;max-width:calc(100% - 118px);overflow:hidden}#tag h2{font-size:16px}#tag p{font-size:13.5px}#cmp{top:12px;right:8px;width:70px;height:70px}#cmp text{font-size:17px}#wk{top:12px;right:12px;gap:8px}#wk>div{flex-direction:column-reverse}#exit,#door{padding:0 14px}#mini{padding:4px 5px 5px}#minit{font-size:11.5px}#hint{top:70px}#lvs{top:12px}#lvs button{padding:0 18px}#flr{right:8px;width:48px}#flr .fl{max-height:32vh}#alt{right:12px;bottom:34px}#act{bottom:166px;font-size:16px}#pick{bottom:226px;max-height:44vh;overflow:auto}
   #tools{bottom:32px;gap:6px}.seg button{padding:0 11px;font-size:14px}#stick{bottom:34px;left:14px}#map{max-width:440px;margin:auto}
 }
 @media(max-width:400px){.seg button{padding:0 8.5px;font-size:13.5px}}
 </style>
 <aside id="side">
   <button id="grab" aria-label="목록 펼치기" aria-expanded="false"></button>
-  <header><h1>송파 창의혁신 공공주택</h1><a class="home" href="../">단지 목록</a><p>설계공모 당선안 도면을 치수대로 세운 3D 모델하우스</p></header>
+  <header><h1>송파 창의혁신 공공주택</h1><a class="home" href="../">단지 목록</a><p>설계공모 당선안 도면을 치수대로 세운 3D 모델하우스</p><nav class="cx" aria-label="다른 단지로 이동"><a href="../songpa/" aria-current="page">송파 창의혁신</a><a href="../guryong/">구룡마을</a><a href="../dongjak/">동작구수방사</a></nav></header>
   <section id="info" style="border-top:0;padding-top:4px"></section>
   <svg id="map" viewBox="700 60 1040 1400" role="group" aria-label="단지 배치도에서 동 고르기"></svg>
   <section id="mixs" hidden></section>
@@ -125,7 +128,7 @@ input[type=range]{-webkit-appearance:none;appearance:none;height:44px;background
     <p>2023년 설계공모 당선안 기준입니다. 2024년 10월 서울시 심의를 통과한 사업계획은 최고 22층, 1,240세대이고, 2025년 1월 공사 수주 공시에는 16개 동으로 나옵니다. 실제로 지어지는 단지는 이 모형과 동 수, 층수, 세대수가 다릅니다.</p>
   </section>
 </aside>
-<div id="load"><h1>송파 창의혁신<br>3D 모델하우스</h1><p id="lp">도면을 불러오는 중</p><div id="bar"><i></i></div></div>
+<div id="load"><b class="ap">도면 모델하우스</b><h1>송파 창의혁신<br>3D 모델하우스</h1><p id="lp">도면을 불러오는 중</p><div id="bar"><i></i></div></div>
 <style>
 /* 단지 화면을 앱으로 열 때: 목록으로 돌아가기, 노치와 홈 막대 여백 */
 #side header{display:grid;grid-template-columns:1fr auto;align-items:center;column-gap:10px}#side header p{grid-column:1/-1}
@@ -139,8 +142,12 @@ input[type=range]{-webkit-appearance:none;appearance:none;height:44px;background
 }
 #sb{display:none}.ios{--st:calc(12px + env(safe-area-inset-top,0px))}.ios #sb{display:block;position:fixed;inset:0 0 auto 0;height:var(--st);background-color:var(--panel);z-index:80;pointer-events:none}
 .ios body #stage{top:var(--st)}@media(min-width:761px){.ios #side{top:var(--st)}}
+#load .ap{font-size:15px;color:var(--acc)}
+#side .cx{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin-top:10px;padding:4px;border-radius:12px;background:var(--soft)}
+#side .cx a{display:flex;align-items:center;justify-content:center;min-height:40px;border-radius:9px;color:var(--sub);font-size:14px;font-weight:700;letter-spacing:-.03em;text-decoration:none;white-space:nowrap}#side .cx a[aria-current]{background:var(--panel);color:var(--ink);box-shadow:0 1px 5px rgba(20,28,24,.16)}
+@media(max-width:760px){#side:not(.open) .cx{display:none}}
 </style>
-<script>window.MH_V="34fb797466"</script>
+<script>window.MH_V="1fcea0473d"</script>
 <script src="../web.js" defer></script>
 <script type="module" src="app.js"></script>
 </body>

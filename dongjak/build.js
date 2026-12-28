@@ -17,10 +17,10 @@ const hex = h => { const f = v => { v /= 255; return v <= .04045 ? v / 12.92 : (
 const W1 = [1, 1, 1];
 let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 const pick = a => a[rnd() * a.length | 0];
-const FAB = { sofa: [0x8d948f, 0xb9ab95, 0x6f7f86, 0xa88f78, 0x7d8a78], duvet: [0xdfe3df, 0xc9d3d6, 0xe3d8c8, 0xb9c4b4, 0xd8c4b6], chair: [0x55605f, 0xb08c62, 0x8b8f8c, 0xc7b89c] };
+const FAB = { sofa: [0xbdb5aa, 0xb3aca3, 0xc6bfb4], duvet: [0xe3dfd7, 0xd5cfc6, 0xe3d8c8, 0xc9c3b8, 0xd8c9bd], chair: [0x8f867d, 0x9a9188, 0x857d75] };
 
 class Batch {
-  constructor(cut) { this.g = {}; this.m = [1, 0, 0, 1, 0, 0]; this.st = []; this.cut = cut; this.noclip = 0; this.oy = 0; }
+  constructor(cut) { this.g = {}; this.m = [1, 0, 0, 1, 0, 0]; this.st = []; this.cut = cut; this.doors = []; this.noclip = 0; this.oy = 0; }
   push(n) { this.st.push(this.m); this.m = mul(this.m, n); }
   pop() { this.m = this.st.pop(); }
   buf(k) { return this.g[k] || (this.g[k] = { p: [], n: [], u: [], c: [], i: [] }); }
@@ -134,26 +134,27 @@ const F = {
     b.soft('cloth', -w / 2, .1, -d / 2, w / 2, .34, d / 2, .04, c); b.soft('cloth', -w / 2, .12, -d / 2, w / 2, .78, -d / 2 + .2, .06, c);
     if (a) for (const s of [-1, 1]) b.soft('cloth', s < 0 ? -w / 2 : w / 2 - a, .12, -d / 2, s < 0 ? -w / 2 + a : w / 2, .58, d / 2, .05, c);
     const W = (w - 2 * a) / n; for (let i = 0; i < n; i++) { const x = -w / 2 + a + i * W; b.soft('cloth', x + .01, .33, -d / 2 + .17, x + W - .01, .47, d / 2 - .01, .05, c.map(v => v * 1.08)); b.soft('cloth', x + .02, .46, -d / 2 + .14, x + W - .02, .8, -d / 2 + .32, .06, c.map(v => v * 1.05)); }
-    if (n > 1) b.soft('cloth', -w / 2 + a + .06, .47, -d / 2 + .28, -w / 2 + a + .46, .8, -d / 2 + .4, .06, hex(pick([0xd98f45, 0xdfd6c4, 0x8ea06a, 0x5d7480])));
+    if (n > 1) b.soft('cloth', -w / 2 + a + .06, .47, -d / 2 + .28, -w / 2 + a + .46, .8, -d / 2 + .4, .06, hex(pick([0x8a4636, 0xb59a7c, 0x9c5a44])));
   },
   lounge(b, w, d) { const c = hex(pick([0xc79a63, 0x8f9b86, 0x6c7b82, 0xb7a58c])); b.push([.97, .24, -.24, .97, 0, 0]); w = d = .66; b.soft('cloth', -w / 2, .16, -d / 2, w / 2, .42, d / 2, .05, c); b.soft('cloth', -w / 2, .3, -d / 2 - .02, w / 2, .82, -d / 2 + .16, .06, c); for (const s of [-1, 1]) b.soft('oak', s * w / 2 - .03, 0, -d / 2, s * w / 2 + .03, .56, d / 2, .02, WAL); b.pop(); },
-  rug(b, w, d) { const c = hex(pick([0xd9d0c0, 0xc6cbc6, 0xcdbda6, 0xb8c0bd])); b.box('rug', -w / 2, .004, -d / 2, w / 2, .018, d / 2, c); },
-  ct(b, w, d) { b.soft('oak', -w / 2, .32, -d / 2, w / 2, .37, d / 2, .015, WAL); for (const s of [-1, 1]) for (const t of [-1, 1]) b.box('matte', s * (w / 2 - .06) - .015, 0, t * (d / 2 - .06) - .015, s * (w / 2 - .06) + .015, .32, t * (d / 2 - .06) + .015, DRK); if (w * d > .4) { b.box('matte', -.12, .37, -.1, .12, .4, .08, hex(0xe8e0d0)); b.cyl('matte', w * .28, 0, .05, .37, .47, hex(0x9db0a8), 12, .035); } },
-  tv(b, w, d) { const e = Math.min(d, .4); b.soft('oak', -w / 2, .1, -d / 2, w / 2, .46, -d / 2 + e, .012, w > 2.6 ? WHT : OAK); const t = Math.min(1.45, w * .75); b.box('gloss', -t / 2, .72, -d / 2 + .03, t / 2, .72 + t * .56, -d / 2 + .07, DRK); b.soft('gloss', -t * .3, .46, -d / 2 + .1, t * .3, .53, -d / 2 + .18, .01, DRK); if (w > 1.9) plant(b, w / 2 - .18, .46, -d / 2 + .2, .8); },
+  rug(b, w, d) { const c = hex(pick([0xe9e4da, 0xe2dcd1])); b.box('rug', -w / 2, .004, -d / 2, w / 2, .018, d / 2, c); },
+  ct(b, w, d) { b.soft('matte', -w / 2, .32, -d / 2, w / 2, .37, d / 2, .015, hex(0xefece6)); for (const s of [-1, 1]) for (const t of [-1, 1]) b.box('matte', s * (w / 2 - .06) - .015, 0, t * (d / 2 - .06) - .015, s * (w / 2 - .06) + .015, .32, t * (d / 2 - .06) + .015, DRK); if (w * d > .4) { b.box('matte', -.12, .37, -.1, .12, .4, .08, hex(0xe8e0d0)); b.cyl('matte', w * .28, 0, .05, .37, .47, hex(0x9db0a8), 12, .035); } },
+  tv(b, w, d) { const e = Math.min(d, .4), A = hex(0xddd7cc), J = hex(0xa39c91), z = -d / 2; b.box('stone2', -w / 2, 0, z, w / 2, 2.36, z + .018, A); for (let y = .56; y < 2.3; y += .6) b.box('matte', -w / 2, y, z, w / 2, y + .005, z + .0195, J); for (let x = -w / 2 + 1.1; x < w / 2 - .2; x += 1.2) b.box('matte', x, 0, z, x + .005, 2.36, z + .0195, J); // 타일 아트월과 벽걸이 장
+    b.soft('panel', -w / 2, .24, z, w / 2, .52, z + e, .008, hex(0xdcd6cc)); b.box('stone2', -w / 2, .5, z, w / 2, .53, z + e + .01, hex(0xe2ddd4)); const t = Math.min(1.45, w * .75); b.box('gloss', -t / 2, .72, -d / 2 + .03, t / 2, .72 + t * .56, -d / 2 + .07, DRK); b.soft('gloss', -t * .3, .46, -d / 2 + .1, t * .3, .53, -d / 2 + .18, .01, DRK); if (w > 1.9) plant(b, w / 2 - .18, .46, -d / 2 + .2, .8); },
   lamp(b) { b.cyl('metal', 0, 0, .14, 0, .02, DRK, 16); b.cyl('metal', 0, 0, .012, .02, 1.35, DRK, 6); b.cyl('lamp', 0, 0, .18, 1.32, 1.58, hex(0xffe2b0), 16, .12); },
   dt(b, w, d, o) {
-    b.soft('oak', -w / 2, .7, -d / 2, w / 2, .745, d / 2, .015, OAK); for (const s of [-1, 1]) for (const t of [-1, 1]) b.box('oak', s * (w / 2 - .07) - .025, 0, t * (d / 2 - .07) - .025, s * (w / 2 - .07) + .025, .7, t * (d / 2 - .07) + .025, OAK);
+    b.soft('stone2', -w / 2, .7, -d / 2, w / 2, .745, d / 2, .015, hex(0xf0ede8)); for (const s of [-1, 1]) for (const t of [-1, 1]) b.box('panel', s * (w / 2 - .07) - .025, 0, t * (d / 2 - .07) - .025, s * (w / 2 - .07) + .025, .7, t * (d / 2 - .07) + .025, hex(0xb7aea4));
     const c = hex(pick(FAB.chair)), ew = o.startsWith('EW'), n = (parseInt(o.slice(2)) || 4) / 2, L = ew ? d : w;
     for (let i = 0; i < n; i++) { const p = -L / 2 + (i + .5) * L / n; if (ew) { chair(b, -w / 2 - .12, p, -Math.PI / 2, c); chair(b, w / 2 + .12, p, Math.PI / 2, c); } else { chair(b, p, -d / 2 - .12, 0, c); chair(b, p, d / 2 + .12, Math.PI, c); } }
     b.cyl('matte', 0, 0, .07, .745, .9, hex(0xdad5c8), 12, .045); for (let i = 0; i < 3; i++) b.blob('leaf', (rnd() - .5) * .12, .98 + rnd() * .06, (rnd() - .5) * .12, .08, pick(GRN));
     for (let i = 0; i < n; i++) for (const s of [-1, 1]) { const p = -L / 2 + (i + .5) * L / n; ew ? b.cyl('ceramic', s * (w / 2 - .2), p, .11, .745, .757, WHT, 16) : b.cyl('ceramic', p, s * (d / 2 - .2), .11, .745, .757, WHT, 16); }
   },
   chairs(b, w, d) { const c = hex(pick(FAB.chair)); for (const s of [-1, 1]) { chair(b, s * w * .25, -d / 2 + .15, 0, c); chair(b, s * w * .25, d / 2 - .15, Math.PI, c); } },
-  kc(b, w, d) { b.box('matte', -w / 2, 0, -d / 2, w / 2, .1, d / 2 - .06, DRK); b.box('panel', -w / 2, .1, -d / 2, w / 2, .84, d / 2 - .02, WHT); b.box('stone2', -w / 2, .84, -d / 2, w / 2, .88, d / 2, STO); const n = Math.max(1, Math.round(w / .5)); for (let i = 1; i < n; i++) b.box('matte', -w / 2 + i * w / n - .003, .1, d / 2 - .021, -w / 2 + i * w / n + .003, .82, d / 2 - .017, GRY); b.box('matte', -w / 2, .8, d / 2 - .021, w / 2, .812, d / 2 - .017, GRY); },
-  ki(b, w, d) { b.box('oak', -w / 2 + .03, 0, -d / 2 + .05, w / 2 - .03, .84, d / 2 - .05, OAK); b.box('stone2', -w / 2, .84, -d / 2, w / 2, .89, d / 2, STO); },
+  kc(b, w, d) { b.box('matte', -w / 2, 0, -d / 2, w / 2, .1, d / 2 - .06, DRK); b.box('panel', -w / 2, .1, -d / 2, w / 2, .81, d / 2 - .02, hex(0xeceadf)); b.box('matte', -w / 2, .81, -d / 2, w / 2, .84, d / 2 - .035, hex(0x3b3b3c)); b.box('stone2', -w / 2, .84, -d / 2, w / 2, .88, d / 2, hex(0xcfcdc7)); const n = Math.max(1, Math.round(w / .5)); for (let i = 1; i < n; i++) b.box('matte', -w / 2 + i * w / n - .003, .1, d / 2 - .021, -w / 2 + i * w / n + .003, .82, d / 2 - .017, GRY); },
+  ki(b, w, d) { b.box('panel', -w / 2 + .03, 0, -d / 2 + .05, w / 2 - .03, .84, d / 2 - .05, hex(0xe3ddcf)); b.box('stone2', -w / 2, .84, -d / 2, w / 2, .89, d / 2, hex(0xcfcdc7)); },
   cook(b, w, d) { b.box('gloss', -w / 2, .885, -d / 2, w / 2, .9, d / 2, DRK); for (const [x, z, r] of [[-w * .24, -d * .2, .07], [w * .24, -d * .2, .085], [-w * .24, d * .22, .085], [w * .24, d * .22, .07]]) { b.cyl('metal', x, z, r, .9, .902, GRY, 18); b.cyl('gloss', x, z, r - .012, .902, .903, DRK, 18); } b.cyl('metal', w * .24, -d * .2, .085, .905, 1.01, STL, 18); },
   sink(b, w, d) { b.box('metal', -w / 2, .885, -d / 2, w / 2, .897, d / 2, STL); b.box('sinkin', -w / 2 + .04, .896, -d / 2 + .1, w / 2 - .22, .8985, d / 2 - .04, hex(0x7f8587)); b.cyl('metal', 0, -d / 2 + .05, .014, .89, 1.16, STL, 8); b.box('metal', -.012, 1.14, -d / 2 + .05, .012, 1.16, -d / 2 + .22, STL); b.cyl('metal', 0, -d / 2 + .21, .012, 1.08, 1.15, STL, 8); },
-  fridge(b, w, d) { b.soft('panel', -w / 2 + .01, .03, -d / 2, w / 2 - .01, 1.86, d / 2 - .02, .012, hex(0xdfe1df)); b.box('matte', -.004, .05, d / 2 - .021, .004, 1.84, d / 2 - .015, GRY); b.box('metal', -.05, .85, d / 2 - .02, -.03, 1.35, d / 2 + .01, STL); },
+  fridge(b, w, d) { b.soft('panel', -w / 2 + .01, .03, -d / 2, w / 2 - .01, 1.86, d / 2 - .02, .012, hex(0xb9b5b3)); b.box('matte', -.004, .05, d / 2 - .021, .004, 1.84, d / 2 - .015, GRY); b.box('metal', -.05, .85, d / 2 - .02, -.03, 1.35, d / 2 + .01, STL); },
   washer(b, w, d) { if (Math.min(w, d) < .4) { b.box('panel', -w / 2, 0, -d / 2, w / 2, .95, d / 2, WHT); b.soft('matte', -.1, .95, -.06, .1, 1.15, .06, .02, hex(0x8fb2c2)); return; } b.soft('panel', -w / 2, .02, -d / 2, w / 2, .86, d / 2, .02, WHT); b.soft('panel', -w / 2, .88, -d / 2, w / 2, 1.7, d / 2, .02, WHT); for (const y of [.42, 1.28]) disc(b, 0, y, d / 2 + .004, .2, DRK, 'gloss'); },
   shoe(b, w, d) { b.box('panel', -w / 2, .18, -d / 2, w / 2, 2.2, d / 2 - .01, WHT); const n = Math.max(1, Math.round(w / .42)); for (let i = 1; i < n; i++) b.box('matte', -w / 2 + i * w / n - .003, .18, d / 2 - .011, -w / 2 + i * w / n + .003, 2.18, d / 2 - .006, GRY); },
   ward(b, w, d) { b.box('oak', -w / 2, 0, -d / 2, w / 2, 2.2, d / 2 - .01, hex(0xe2d6c4)); const n = Math.max(2, Math.round(w / .48)); for (let i = 1; i < n; i++) b.box('matte', -w / 2 + i * w / n - .004, .06, d / 2 - .011, -w / 2 + i * w / n + .004, 2.18, d / 2 - .005, WAL); },
@@ -212,6 +213,8 @@ function furn(b, f, ctx) {
 }
 
 // ── 개구부(문·창) ──
+// 여닫는 문짝은 벽과 따로 모은다. 경첩을 원점으로 닫힌 모습으로 만들어 두고 화면에서는 각도(a)만 돌린다. vis: 접이문처럼 열린 모습과 닫힌 모습을 바꿔 끼우는 것
+function leafOf(b, a, w, fn, o = {}) { const m = b.m, g = new Batch(b.cut); g.noclip = b.noclip; g.oy = b.oy; g.m = [m[0], m[1], m[2], m[3], 0, 0]; fn(g); b.doors.push({ g: g.g, x: m[4], z: m[5], a: m[0] * m[3] - m[1] * m[2] < 0 ? a : -a, c: [m[4] + m[0] * w / 2, m[5] + m[1] * w / 2], auto: !o.fix, vis: o.vis }); }
 const FRM = hex(0x3f4548), DOORC = hex(0xefe9df), STEEL = hex(0x50585b);
 function opening(b, op, facK, full, walk) {
   const [k, ax, q, r, b0, b1, side, he, sw] = op, L = (r - q) * CM, T = (b1 - b0) * CM, v = ax === 'v';
@@ -223,10 +226,10 @@ function opening(b, op, facK, full, walk) {
     if (side === '-') b.box(facK, -e, y0, -.022, L + e, y1, 0, W1, c); if (side === '+') b.box(facK, -e, y0, T, L + e, y1, T + .022, W1, c);
   };
   const frame = (y0, y1, n, slide) => {
-    const z = side === '-' ? .06 : side === '+' ? T - .06 : m, t = .035;
-    b.box('metal', 0, y0, z - .05, L, y0 + .05, z + .05, FRM); b.box('metal', 0, y1 - .05, z - .05, L, y1, z + .05, FRM);
-    b.box('metal', 0, y0, z - .05, .045, y1, z + .05, FRM); b.box('metal', L - .045, y0, z - .05, L, y1, z + .05, FRM);
-    for (let i = 0; i < n; i++) { const x0 = .02 + i * (L - .04) / n, x1 = .02 + (i + 1) * (L - .04) / n, zz = z + (slide ? (i % 2 ? .025 : -.025) : 0); if (i) b.box('metal', x0 - t / 2, y0, zz - .025, x0 + t / 2, y1, zz + .025, FRM); b.box('glass', x0, y0 + .05, zz - .006, x1, y1 - .05, zz + .006, W1); }
+    const FR = side === '0' || 'GSQ'.includes(k) ? FRM : hex(0xc9c1b5), z = side === '-' ? .06 : side === '+' ? T - .06 : m, t = .035;
+    b.box('metal', 0, y0, z - .05, L, y0 + .05, z + .05, FR); b.box('metal', 0, y1 - .05, z - .05, L, y1, z + .05, FR);
+    b.box('metal', 0, y0, z - .05, .045, y1, z + .05, FR); b.box('metal', L - .045, y0, z - .05, L, y1, z + .05, FR);
+    for (let i = 0; i < n; i++) { const x0 = .02 + i * (L - .04) / n, x1 = .02 + (i + 1) * (L - .04) / n, zz = z + (slide ? (i % 2 ? .025 : -.025) : 0); if (i) b.box('metal', x0 - t / 2, y0, zz - .025, x0 + t / 2, y1, zz + .025, FR); b.box('glass', x0, y0 + .05, zz - .006, x1, y1 - .05, zz + .006, W1); }
   };
   const zr = side === '-' ? .02 : side === '+' ? T - .02 : m;
   if (k === 'W' || k === 'F') { lin(0, .06); lin(2.3, H); frame(.06, 2.3, Math.max(2, Math.round(L / 1.05)), 1); b.box('metal', 0, 1.08, zr - .012, L, 1.11, zr + .012, STL); }
@@ -237,18 +240,19 @@ function opening(b, op, facK, full, walk) {
   else if (k === 'G') { lin(0, .06); lin(2.2, H); frame(.06, 2.2, Math.max(2, Math.round(L / 1)), 1); }
   else if (k === 'L') { lin(0, .1); lin(2.2, H); const z = m; for (let y = .14; y < 2.18; y += .085) b.poly('metal', [[0, y, z - .05], [0, y + .05, z + .05], [L, y + .05, z + .05], [L, y, z - .05]].map(p => [p[0], Math.min(p[1], b.cut), p[2]]), [0, .8, -.5], [[0, 0], [0, 1], [1, 1], [1, 0]], STL); for (const x of [0, L / 2 - .02, L - .04]) b.box('metal', x, .1, z - .055, x + .04, 2.2, z + .055, FRM); }
   else if (k === 'Z') { lin(2.3, H); b.box('metal', 0, 0, m - .04, L, .015, m + .04, FRM); b.box('metal', 0, 2.26, m - .05, L, 2.3, m + .05, FRM); // 접이문: 양 끝으로 접어 연 상태
-    const p = Math.min(.55, L / 4); for (const e of L > 1.6 ? [0, 1] : [0]) for (let i = 0; i < 3; i++) { const x = .05 + i * .11; b.push([e ? -1 : 1, 0, 0, 1, e ? L - x : x, m]); b.push([Math.cos(1.25 * (i % 2 ? -1 : 1)), Math.sin(1.25 * (i % 2 ? -1 : 1)), -Math.sin(1.25 * (i % 2 ? -1 : 1)), Math.cos(1.25 * (i % 2 ? -1 : 1)), 0, i % 2 ? p * .47 : -p * .47]); b.box('glass', 0, .05, -.008, p, 2.22, .008, W1); b.box('metal', 0, .02, -.02, p, .06, .02, FRM); b.box('metal', 0, 2.2, -.02, p, 2.25, .02, FRM); b.box('metal', 0, .02, -.02, .035, 2.25, .02, FRM); b.box('metal', p - .035, .02, -.02, p, 2.25, .02, FRM); b.pop(); b.pop(); } }
+    const p = Math.min(.55, L / 4); const pan = (g, x, w) => { g.box('glass', x, .05, -.008, x + w, 2.22, .008, W1); g.box('metal', x, .02, -.02, x + w, .06, .02, FRM); g.box('metal', x, 2.2, -.02, x + w, 2.25, .02, FRM); g.box('metal', x, .02, -.02, x + .035, 2.25, .02, FRM); g.box('metal', x + w - .035, .02, -.02, x + w, 2.25, .02, FRM); };
+    leafOf(b, 0, L, g => { for (const e of L > 1.6 ? [0, 1] : [0]) for (let i = 0; i < 3; i++) { const x = .05 + i * .11, q = 1.25 * (i % 2 ? -1 : 1); g.push([e ? -1 : 1, 0, 0, 1, e ? L - x : x, m]); g.push([Math.cos(q), Math.sin(q), -Math.sin(q), Math.cos(q), 0, i % 2 ? p * .47 : -p * .47]); pan(g, 0, p); g.pop(); g.pop(); } }, { vis: 'open' });
+    leafOf(b, 0, L, g => { const n = Math.max(2, Math.round(L / .7)); g.push([1, 0, 0, 1, 0, m]); for (let i = 0; i < n; i++) pan(g, .02 + i * (L - .04) / n, (L - .04) / n); g.pop(); }, { vis: 'shut' }); }
   else if (k === 'S') { lin(2.2, H); frame(.02, 2.2, 3, 1); }
-  else if (k === 'P') { b.box('metal', 0, 2.1, 0, L, 2.16, T, STEEL); lin(2.16, H); for (const e of [0, 1]) { b.push([e ? -1 : 1, 0, 0, 1, e ? L - .03 : .03, m]); b.push([Math.cos(1.2), Math.sin(1.2), -Math.sin(1.2), Math.cos(1.2), 0, 0]); b.box('panel', 0, .01, -.022, L / 2 - .04, 2.09, .022, STEEL); b.box('glass', .15, 1.2, -.026, .35, 1.8, .026, W1); b.pop(); b.pop(); } }
-  else if (k === 'B') { lin(2.1, H); const p = L / 2, a = .42; for (const e of [0, 1]) { b.push([e ? -1 : 1, 0, 0, 1, e ? L : 0, m]); b.push([Math.cos(a), Math.sin(a), -Math.sin(a), Math.cos(a), 0, 0]); b.box('panel', 0, .02, -.015, p / Math.cos(a) - .01, 2.08, .015, WHT); b.pop(); b.pop(); } }
+  else if (k === 'P') { b.box('metal', 0, 2.1, 0, L, 2.16, T, STEEL); lin(2.16, H); for (const e of [0, 1]) { b.push([e ? -1 : 1, 0, 0, 1, e ? L - .03 : .03, m]); leafOf(b, 1.2, L / 2, g => { g.box('panel', 0, .01, -.022, L / 2 - .04, 2.09, .022, STEEL); g.box('glass', .15, 1.2, -.026, .35, 1.8, .026, W1); }); b.pop(); } }
+  else if (k === 'B') { lin(2.1, H); const p = L / 2, a = .42; for (const e of [0, 1]) { b.push([e ? -1 : 1, 0, 0, 1, e ? L : 0, m]); leafOf(b, a, p, g => g.box('panel', 0, .02, -.015, p - .006, 2.08, .015, WHT), { fix: 1 }); b.pop(); } }
   else { // E·D·d 여닫이
     const D = k === 'E', h = 2.1; lin(h + .03, H); const c = D ? STEEL : k === 'd' ? hex(0xcfd3d2) : DOORC, fr = D ? FRM : WHT;
     b.box('panel', 0, 0, -.012, .035, h, T + .012, fr); b.box('panel', L - .035, 0, -.012, L, h, T + .012, fr); b.box('panel', 0, h, -.012, L, h + .035, T + .012, fr);
     if (D) b.box('stone2', .035, 0, 0, L - .035, .02, T, STO);
     const hs = he === '+' ? -1 : 1, s = sw === '+' ? 1 : -1, w = L - .08, z = sw === '+' ? T : 0, a = D ? 1.2 : 1.42;
-    b.push([hs, 0, 0, s, he === '+' ? L - .04 : .04, z]); b.push([Math.cos(a), Math.sin(a), -Math.sin(a), Math.cos(a), 0, 0]);
-    b.box('panel', 0, .012, -.02, w, h - .01, .02, c); for (const q2 of [-1, 1]) { b.box('metal', w - .13, .98, q2 * .03 - .008, w - .03, 1, q2 * .03 + .008, STL); b.cyl('metal', w - .04, q2 * .025, .02, .96, 1.02, STL, 10); }
-    b.pop(); b.pop();
+    b.push([hs, 0, 0, s, he === '+' ? L - .04 : .04, z]); leafOf(b, a, w, g => { g.box('panel', 0, .012, -.02, w, h - .01, .02, c); for (const q2 of [-1, 1]) { g.box('panel', w - .13, .98, q2 * .03 - .008, w - .03, 1, q2 * .03 + .008, STL); g.cyl('panel', w - .04, q2 * .025, .02, .96, 1.02, STL, 10); } });
+    b.pop();
   }
   b.pop();
 }
@@ -301,8 +305,8 @@ function podium(b, p, wm, g, top, o) {
       else { b.box('metal', 0, 1.08, -.02, L, 1.12, .02, FRM); b.box('glass', 0, .08, -.008, L, 1.08, .008, W1); b.box('metal', 0, 0, -.03, L, .08, .03, FRM); }
     }); }
   for (const q of p.dr) at(q, L => { const t = q[4] * CM / 2, k = q[5], h = k === 'D' ? 2.1 : 2.4; b.box(k === 'D' ? 'wall' : 'metal', 0, h, -t, L, h + (k === 'D' ? H - h : .1), t, k === 'D' ? W1 : FRM, k === 'D' && b.cut >= H ? 'cap' : 0); if (k !== 'D') { b.box('glass', 0, h + .1, -.008, L, H - .1, .008, W1); b.box('metal', 0, H - .1, -.06, L, H, .06, FRM); } for (const x of [0, L - .05]) b.box(k === 'D' ? 'panel' : 'metal', x, 0, -t - .01, x + .05, h, t + .01, k === 'D' ? WHT : FRM);
-    const leaf = (x, w, a, s) => { b.push([s * Math.cos(a), Math.sin(a), -Math.sin(a) * s, Math.cos(a), x, 0]); k === 'D' ? b.box('panel', 0, .01, -.02, w, h - .01, .02, DOORC) : b.box('glass', 0, .01, -.01, w, h - .02, .01, W1); if (k !== 'D') { b.box('metal', w - .04, .01, -.02, w, h - .02, .02, FRM); b.box('metal', 0, .01, -.02, .04, h - .02, .02, FRM); } b.pop(); };
-    if (k === 'Z') { for (const e of [0, 1]) for (let i = 0; i < 3; i++) leaf(e ? L - .08 - i * .14 : .08 + i * .14, .8, 1.25, e ? -1 : 1); } else if (L > 1.5) { leaf(.05, L / 2 - .06, 1.2, 1); leaf(L - .05, L / 2 - .06, 1.2, -1); } else leaf(.05, L - .1, 1.25, 1); });
+    const pn = (g, w) => { k === 'D' ? g.box('panel', 0, .01, -.02, w, h - .01, .02, DOORC) : g.box('glass', 0, .01, -.01, w, h - .02, .01, W1); if (k !== 'D') { g.box('metal', w - .04, .01, -.02, w, h - .02, .02, FRM); g.box('metal', 0, .01, -.02, .04, h - .02, .02, FRM); } }, leaf = (x, w, a, s) => { b.push([s, 0, 0, 1, x, 0]); leafOf(b, a, w, g => pn(g, w)); b.pop(); };
+    if (k === 'Z') { leafOf(b, 0, L, g => { for (const e of [0, 1]) for (let i = 0; i < 3; i++) { const s = e ? -1 : 1; g.push([s * Math.cos(1.25), Math.sin(1.25), -Math.sin(1.25) * s, Math.cos(1.25), e ? L - .08 - i * .14 : .08 + i * .14, 0]); pn(g, .8); g.pop(); } }, { vis: 'open' }); leafOf(b, 0, L, g => { const n = Math.max(2, Math.round(L / .8)); for (let i = 0; i < n; i++) { g.push([1, 0, 0, 1, .03 + i * (L - .06) / n, 0]); pn(g, (L - .06) / n); g.pop(); } }, { vis: 'shut' }); } else if (L > 1.5) { leaf(.05, L / 2 - .06, 1.2, 1); leaf(L - .05, L / 2 - .06, 1.2, -1); } else leaf(.05, L - .1, 1.25, 1); });
   for (const c of p.cl) { b.cyl('conc', c[0] * CM, c[1] * CM, c[2] * CM, 0, H - .01, W1, 24); seg(c[0] - c[2] * .7, c[1], c[0] + c[2] * .7, c[1], c[2] * 1.5); }
   for (const [x, z, L, w, a] of p.stall || []) { const r = a * Math.PI / 180; b.push([Math.cos(r), Math.sin(r), -Math.sin(r), Math.cos(r), x * CM, z * CM]); const l = L * CM / 2, d = w * CM / 2; b.poly('f_conc2', [[-l, .012, -d], [-l, .012, d], [l, .012, d], [l, .012, -d]], [0, 1, 0], [[0, 0], [0, 2.4], [5, 2.4], [5, 0]], W1); for (const q of [[-l, -d, l, -d + .08], [-l, d - .08, l, d], [-l, -d, -l + .08, d]]) b.poly('matte', [[q[0], .02, q[1]], [q[0], .02, q[3]], [q[2], .02, q[3]], [q[2], .02, q[1]]], [0, 1, 0], [[0, 0], [0, 1], [1, 1], [1, 0]], WHT); b.box('matte', -l + .8, .012, -d * .7, -l + .95, .11, d * .7, DRK); b.pop(); }
   if (o.ceiling) { for (const t of p.cv) triP(top, 'ceil', t, H, W1, 1); for (const [x, z] of p.lt) top.box('lite', x * CM - .3, H - .05, z * CM - .3, x * CM + .3, H - .004, z * CM + .3, W1); }
@@ -360,7 +364,7 @@ export function buildPlate(p, units, o) {
   if (o.ceiling) { for (const r of p.slab) { const x0 = r[0] * CM, z0 = r[1] * CM, x1 = x0 + r[2] * CM, z1 = z0 + r[3] * CM; top.poly('ceil', [[x0, H, z0], [x1, H, z0], [x1, H, z1], [x0, H, z1]], [0, -1, 0], [[x0, z0], [x1, z0], [x1, z1], [x0, z1]]); }
     for (const u of U) for (const r of u.rooms) if (!r.k && !r.v) for (const q of r.r) { if (q[2] < 90 || q[3] < 90) continue; const nx = Math.max(1, Math.round(q[2] / 260)), nz = Math.max(1, Math.round(q[3] / 260)); for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) { const x = (q[0] + (i + .5) * q[2] / nx) * CM, z = (q[1] + (j + .5) * q[3] / nz) * CM; top.box('lite', x - .28, H - .03, z - .28, x + .28, H - .002, z + .28, W1); } }
     for (const [, , rs] of p.fl) for (const q of rs) if (q[2] > 100 && q[3] > 100) for (let x = q[0] + 90; x < q[0] + q[2] - 40; x += 260) for (let z = q[1] + 70; z < q[1] + q[3] - 40; z += 260) top.box('lite', x * CM - .1, H - .02, z * CM - .1, x * CM + .1, H - .002, z * CM + .1, W1); }
-  return { arch: b.g, furn: fur.g, top: top.g, units: U, blocked, ao: aoMap(wm, fm, gw, gh), grid: { gw, gh, G, px, pz } };
+  return { doors: b.doors, arch: b.g, furn: fur.g, top: top.g, units: U, blocked, ao: aoMap(wm, fm, gw, gh), grid: { gw, gh, G, px, pz } };
 }
 
 // 벽·가구 밑동이 바닥에 드리우는 음영을 미리 계산

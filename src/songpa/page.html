@@ -42,7 +42,9 @@ button,input{font:inherit;color:inherit}button{cursor:pointer;background:none;bo
 #stick i{position:absolute;left:33px;top:33px;width:50px;height:50px;border-radius:50%;background:#1f2522;opacity:.85}
 #alt{position:absolute;right:20px;bottom:26px;display:grid;gap:8px}#alt button{width:64px;height:58px;border-radius:14px;background:var(--panel);font-weight:800;box-shadow:0 2px 14px rgba(20,28,24,.18);touch-action:none;user-select:none;-webkit-user-select:none}
 #act{position:absolute;left:50%;bottom:34px;transform:translateX(-50%);min-height:52px;padding:0 24px;border-radius:14px;background:var(--acc);color:var(--accink);font-weight:800;font-size:17px;box-shadow:0 4px 20px rgba(20,28,24,.3);white-space:nowrap}
-#exit{position:absolute;right:18px;top:16px;min-height:44px;padding:0 18px;border-radius:12px;background:var(--panel);font-weight:700;box-shadow:0 2px 14px rgba(20,28,24,.18)}
+#cmp{position:absolute;right:18px;top:16px;width:104px;height:104px;border-radius:50%;box-shadow:0 2px 14px rgba(20,28,24,.18);pointer-events:none}#cmp svg{display:block;width:100%;height:100%}#cmp circle{fill:var(--panel)}#cmp text{font-size:15px;font-weight:800;fill:var(--ink);text-anchor:middle;dominant-baseline:central}#cmp .n{fill:#d8431f}#cmp .s{fill:var(--sub);opacity:.55}#cmp text.n{fill:#d8431f}
+#wk{position:absolute;right:18px;top:16px;display:grid;justify-items:end;gap:10px;pointer-events:none;z-index:2}#wk>div{display:flex;gap:8px}#wk button{pointer-events:auto}#exit,#door{min-height:44px;padding:0 18px;border-radius:12px;background:var(--panel);font-weight:700;white-space:nowrap;box-shadow:0 2px 14px rgba(20,28,24,.18)}
+#mini{background:rgba(251,251,248,.93);color:#1f2522;border-radius:14px;padding:6px 8px 8px;box-shadow:0 2px 14px rgba(20,28,24,.2)}#mini canvas{display:block}#minit{display:block;font-size:12.5px;line-height:1.5;font-weight:700;text-align:start;margin:0 0 3px 2px}
 #pick{position:absolute;left:50%;bottom:98px;transform:translateX(-50%);background:var(--panel);border-radius:16px;padding:12px;box-shadow:0 6px 30px rgba(20,28,24,.35);width:min(328px,calc(100% - 32px))}#pick b{display:block;margin:0 4px 8px}#pick div{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}#pick button{height:46px;border-radius:10px;background:var(--soft);font-weight:700;font-size:16px}#pick [aria-current]{background:var(--ink);color:var(--panel)}
 #lift{position:absolute;inset:0;background:#171b1a;color:#fff;display:grid;place-content:center;text-align:center;z-index:5}#lift b{font-size:72px;line-height:1;letter-spacing:-.04em;font-variant-numeric:tabular-nums}#lift span{margin-top:10px;color:#b9c1bb}
 #hint{position:absolute;left:50%;top:78px;transform:translateX(-50%);background:rgba(31,37,34,.88);color:#fff;font-size:14px;font-weight:600;padding:8px 14px;border-radius:10px;max-width:calc(100% - 32px);text-align:center;pointer-events:none}
@@ -52,7 +54,8 @@ button,input{font:inherit;color:inherit}button{cursor:pointer;background:none;bo
   <div id="labels" aria-hidden="true"></div>
   <div id="tag" hidden><h2 id="tt"></h2><p id="ts"></p></div>
   <div id="lvs" class="seg" role="group" aria-label="보기 단계"><button data-lv="site">단지</button><button data-lv="bldg">동</button><button data-lv="floor">단층</button></div>
-  <button id="exit" hidden></button>
+  <div id="cmp" hidden role="img" aria-label="나침반: 북·동·남·서 방향"><svg viewBox="-50 -50 100 100"><circle r="48"/><g><path class="n" d="M0 -23L7 0H-7Z"/><path class="s" d="M0 23L7 0H-7Z"/></g><text class="n">북</text><text>동</text><text>남</text><text>서</text></svg></div>
+  <div id="wk"><div><button id="door" hidden></button><button id="exit" hidden></button></div><button id="mini" hidden aria-expanded="false" aria-label="이 층의 작은 지도. 누르면 커집니다"><span id="minit"></span><canvas></canvas></button></div>
   <div id="hint" hidden></div>
   <nav id="flr" aria-label="층 고르기" hidden></nav>
   <div id="stick" hidden aria-label="이동 조이스틱"><i></i></div>
@@ -95,7 +98,7 @@ input[type=range]{-webkit-appearance:none;appearance:none;height:44px;background
   body:not(.fp) #stage{inset:0 0 176px 0}#side{inset:auto 0 0 0;width:auto;height:196px;border:0;border-radius:18px 18px 0 0;box-shadow:0 -3px 18px rgba(20,28,24,.2);transition:height .25s;overflow:hidden}
   #side.open{height:82%;overflow-y:auto}#grab{display:grid;place-content:center;width:100%;height:26px;position:sticky;top:0;background:var(--panel);z-index:2}#grab::before{content:"";width:44px;height:5px;border-radius:3px;background:var(--line)}
   #side header{padding:0 18px 8px}#side header p{display:none}#side header h1{font-size:16px}
-  #info h2{font-size:26px}#tag{left:12px;top:12px;padding:7px 11px;gap:6px;max-width:calc(100% - 118px);overflow:hidden}#tag h2{font-size:16px}#tag p{font-size:13.5px}#exit{top:12px;right:12px}#hint{top:70px}#lvs{top:12px}#lvs button{padding:0 18px}#flr{right:8px;width:48px}#flr .fl{max-height:32vh}#alt{right:12px;bottom:34px}#act{bottom:166px;font-size:16px}#pick{bottom:226px;max-height:44vh;overflow:auto}
+  #info h2{font-size:26px}#tag{left:12px;top:12px;padding:7px 11px;gap:6px;max-width:calc(100% - 118px);overflow:hidden}#tag h2{font-size:16px}#tag p{font-size:13.5px}#cmp{top:12px;right:8px;width:70px;height:70px}#cmp text{font-size:17px}#wk{top:12px;right:12px;gap:8px}#wk>div{flex-direction:column-reverse}#exit,#door{padding:0 14px}#mini{padding:4px 5px 5px}#minit{font-size:11.5px}#hint{top:70px}#lvs{top:12px}#lvs button{padding:0 18px}#flr{right:8px;width:48px}#flr .fl{max-height:32vh}#alt{right:12px;bottom:34px}#act{bottom:166px;font-size:16px}#pick{bottom:226px;max-height:44vh;overflow:auto}
   #tools{bottom:32px;gap:6px}.seg button{padding:0 11px;font-size:14px}#stick{bottom:34px;left:14px}#map{max-width:440px;margin:auto}
 }
 @media(max-width:400px){.seg button{padding:0 8.5px;font-size:13.5px}}

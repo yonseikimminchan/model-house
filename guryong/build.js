@@ -20,7 +20,7 @@ const pick = a => a[rnd() * a.length | 0];
 const FAB = { sofa: [0x8d948f, 0xb9ab95, 0x6f7f86, 0xa88f78, 0x7d8a78], duvet: [0xdfe3df, 0xc9d3d6, 0xe3d8c8, 0xb9c4b4, 0xd8c4b6], chair: [0x55605f, 0xb08c62, 0x8b8f8c, 0xc7b89c] };
 
 class Batch {
-  constructor(cut) { this.g = {}; this.m = [1, 0, 0, 1, 0, 0]; this.st = []; this.cut = cut; this.noclip = 0; this.oy = 0; }
+  constructor(cut) { this.g = {}; this.m = [1, 0, 0, 1, 0, 0]; this.st = []; this.cut = cut; this.doors = []; this.noclip = 0; this.oy = 0; }
   push(n) { this.st.push(this.m); this.m = mul(this.m, n); }
   pop() { this.m = this.st.pop(); }
   buf(k) { return this.g[k] || (this.g[k] = { p: [], n: [], u: [], c: [], i: [] }); }
@@ -212,6 +212,8 @@ function furn(b, f, ctx) {
 }
 
 // ── 개구부(문·창) ──
+// 여닫는 문짝은 벽과 따로 모은다. 경첩을 원점으로 닫힌 모습으로 만들어 두고 화면에서는 각도(a)만 돌린다. vis: 접이문처럼 열린 모습과 닫힌 모습을 바꿔 끼우는 것
+function leafOf(b, a, w, fn, o = {}) { const m = b.m, g = new Batch(b.cut); g.noclip = b.noclip; g.oy = b.oy; g.m = [m[0], m[1], m[2], m[3], 0, 0]; fn(g); b.doors.push({ g: g.g, x: m[4], z: m[5], a: m[0] * m[3] - m[1] * m[2] < 0 ? a : -a, c: [m[4] + m[0] * w / 2, m[5] + m[1] * w / 2], auto: !o.fix, vis: o.vis }); }
 const FRM = hex(0x3f4548), DOORC = hex(0xefe9df), STEEL = hex(0x50585b);
 function opening(b, op, facK, full, walk) {
   const [k, ax, q, r, b0, b1, side, he, sw] = op, L = (r - q) * CM, T = (b1 - b0) * CM, v = ax === 'v';
@@ -236,18 +238,19 @@ function opening(b, op, facK, full, walk) {
   else if (k === 'G') { lin(0, .06); lin(2.2, H); frame(.06, 2.2, Math.max(2, Math.round(L / 1)), 1); }
   else if (k === 'L') { lin(0, .1); lin(2.2, H); const z = m; for (let y = .14; y < 2.18; y += .085) b.poly('metal', [[0, y, z - .05], [0, y + .05, z + .05], [L, y + .05, z + .05], [L, y, z - .05]].map(p => [p[0], Math.min(p[1], b.cut), p[2]]), [0, .8, -.5], [[0, 0], [0, 1], [1, 1], [1, 0]], STL); for (const x of [0, L / 2 - .02, L - .04]) b.box('metal', x, .1, z - .055, x + .04, 2.2, z + .055, FRM); }
   else if (k === 'Z') { lin(2.3, H); b.box('metal', 0, 0, m - .04, L, .015, m + .04, FRM); b.box('metal', 0, 2.26, m - .05, L, 2.3, m + .05, FRM); // 접이문: 양 끝으로 접어 연 상태
-    const p = Math.min(.55, L / 4); for (const e of L > 1.6 ? [0, 1] : [0]) for (let i = 0; i < 3; i++) { const x = .05 + i * .11; b.push([e ? -1 : 1, 0, 0, 1, e ? L - x : x, m]); b.push([Math.cos(1.25 * (i % 2 ? -1 : 1)), Math.sin(1.25 * (i % 2 ? -1 : 1)), -Math.sin(1.25 * (i % 2 ? -1 : 1)), Math.cos(1.25 * (i % 2 ? -1 : 1)), 0, i % 2 ? p * .47 : -p * .47]); b.box('glass', 0, .05, -.008, p, 2.22, .008, W1); b.box('metal', 0, .02, -.02, p, .06, .02, FRM); b.box('metal', 0, 2.2, -.02, p, 2.25, .02, FRM); b.box('metal', 0, .02, -.02, .035, 2.25, .02, FRM); b.box('metal', p - .035, .02, -.02, p, 2.25, .02, FRM); b.pop(); b.pop(); } }
+    const p = Math.min(.55, L / 4); const pan = (g, x, w) => { g.box('glass', x, .05, -.008, x + w, 2.22, .008, W1); g.box('metal', x, .02, -.02, x + w, .06, .02, FRM); g.box('metal', x, 2.2, -.02, x + w, 2.25, .02, FRM); g.box('metal', x, .02, -.02, x + .035, 2.25, .02, FRM); g.box('metal', x + w - .035, .02, -.02, x + w, 2.25, .02, FRM); };
+    leafOf(b, 0, L, g => { for (const e of L > 1.6 ? [0, 1] : [0]) for (let i = 0; i < 3; i++) { const x = .05 + i * .11, q = 1.25 * (i % 2 ? -1 : 1); g.push([e ? -1 : 1, 0, 0, 1, e ? L - x : x, m]); g.push([Math.cos(q), Math.sin(q), -Math.sin(q), Math.cos(q), 0, i % 2 ? p * .47 : -p * .47]); pan(g, 0, p); g.pop(); g.pop(); } }, { vis: 'open' });
+    leafOf(b, 0, L, g => { const n = Math.max(2, Math.round(L / .7)); g.push([1, 0, 0, 1, 0, m]); for (let i = 0; i < n; i++) pan(g, .02 + i * (L - .04) / n, (L - .04) / n); g.pop(); }, { vis: 'shut' }); }
   else if (k === 'S') { lin(2.2, H); frame(.02, 2.2, 3, 1); }
-  else if (k === 'P') { b.box('metal', 0, 2.1, 0, L, 2.16, T, STEEL); lin(2.16, H); for (const e of [0, 1]) { b.push([e ? -1 : 1, 0, 0, 1, e ? L - .03 : .03, m]); b.push([Math.cos(1.2), Math.sin(1.2), -Math.sin(1.2), Math.cos(1.2), 0, 0]); b.box('panel', 0, .01, -.022, L / 2 - .04, 2.09, .022, STEEL); b.box('glass', .15, 1.2, -.026, .35, 1.8, .026, W1); b.pop(); b.pop(); } }
-  else if (k === 'B') { lin(2.1, H); const p = L / 2, a = .42; for (const e of [0, 1]) { b.push([e ? -1 : 1, 0, 0, 1, e ? L : 0, m]); b.push([Math.cos(a), Math.sin(a), -Math.sin(a), Math.cos(a), 0, 0]); b.box('panel', 0, .02, -.015, p / Math.cos(a) - .01, 2.08, .015, WHT); b.pop(); b.pop(); } }
+  else if (k === 'P') { b.box('metal', 0, 2.1, 0, L, 2.16, T, STEEL); lin(2.16, H); for (const e of [0, 1]) { b.push([e ? -1 : 1, 0, 0, 1, e ? L - .03 : .03, m]); leafOf(b, 1.2, L / 2, g => { g.box('panel', 0, .01, -.022, L / 2 - .04, 2.09, .022, STEEL); g.box('glass', .15, 1.2, -.026, .35, 1.8, .026, W1); }); b.pop(); } }
+  else if (k === 'B') { lin(2.1, H); const p = L / 2, a = .42; for (const e of [0, 1]) { b.push([e ? -1 : 1, 0, 0, 1, e ? L : 0, m]); leafOf(b, a, p, g => g.box('panel', 0, .02, -.015, p - .006, 2.08, .015, WHT), { fix: 1 }); b.pop(); } }
   else { // E·D·d 여닫이
     const D = k === 'E', h = 2.1; lin(h + .03, H); const c = D ? STEEL : k === 'd' ? hex(0xcfd3d2) : DOORC, fr = D ? FRM : WHT;
     b.box('panel', 0, 0, -.012, .035, h, T + .012, fr); b.box('panel', L - .035, 0, -.012, L, h, T + .012, fr); b.box('panel', 0, h, -.012, L, h + .035, T + .012, fr);
     if (D) b.box('stone2', .035, 0, 0, L - .035, .02, T, STO);
     const hs = he === '+' ? -1 : 1, s = sw === '+' ? 1 : -1, w = L - .08, z = sw === '+' ? T : 0, a = D ? 1.2 : 1.42;
-    b.push([hs, 0, 0, s, he === '+' ? L - .04 : .04, z]); b.push([Math.cos(a), Math.sin(a), -Math.sin(a), Math.cos(a), 0, 0]);
-    b.box('panel', 0, .012, -.02, w, h - .01, .02, c); for (const q2 of [-1, 1]) { b.box('metal', w - .13, .98, q2 * .03 - .008, w - .03, 1, q2 * .03 + .008, STL); b.cyl('metal', w - .04, q2 * .025, .02, .96, 1.02, STL, 10); }
-    b.pop(); b.pop();
+    b.push([hs, 0, 0, s, he === '+' ? L - .04 : .04, z]); leafOf(b, a, w, g => { g.box('panel', 0, .012, -.02, w, h - .01, .02, c); for (const q2 of [-1, 1]) { g.box('panel', w - .13, .98, q2 * .03 - .008, w - .03, 1, q2 * .03 + .008, STL); g.cyl('panel', w - .04, q2 * .025, .02, .96, 1.02, STL, 10); } });
+    b.pop();
   }
   b.pop();
 }
@@ -300,8 +303,8 @@ function podium(b, p, wm, g, top, o) {
       else { b.box('metal', 0, 1.08, -.02, L, 1.12, .02, FRM); b.box('glass', 0, .08, -.008, L, 1.08, .008, W1); b.box('metal', 0, 0, -.03, L, .08, .03, FRM); }
     }); }
   for (const q of p.dr) at(q, L => { const t = q[4] * CM / 2, k = q[5], h = k === 'D' ? 2.1 : 2.4; b.box(k === 'D' ? 'wall' : 'metal', 0, h, -t, L, h + (k === 'D' ? H - h : .1), t, k === 'D' ? W1 : FRM, k === 'D' && b.cut >= H ? 'cap' : 0); if (k !== 'D') { b.box('glass', 0, h + .1, -.008, L, H - .1, .008, W1); b.box('metal', 0, H - .1, -.06, L, H, .06, FRM); } for (const x of [0, L - .05]) b.box(k === 'D' ? 'panel' : 'metal', x, 0, -t - .01, x + .05, h, t + .01, k === 'D' ? WHT : FRM);
-    const leaf = (x, w, a, s) => { b.push([s * Math.cos(a), Math.sin(a), -Math.sin(a) * s, Math.cos(a), x, 0]); k === 'D' ? b.box('panel', 0, .01, -.02, w, h - .01, .02, DOORC) : b.box('glass', 0, .01, -.01, w, h - .02, .01, W1); if (k !== 'D') { b.box('metal', w - .04, .01, -.02, w, h - .02, .02, FRM); b.box('metal', 0, .01, -.02, .04, h - .02, .02, FRM); } b.pop(); };
-    if (k === 'Z') { for (const e of [0, 1]) for (let i = 0; i < 3; i++) leaf(e ? L - .08 - i * .14 : .08 + i * .14, .8, 1.25, e ? -1 : 1); } else if (L > 1.5) { leaf(.05, L / 2 - .06, 1.2, 1); leaf(L - .05, L / 2 - .06, 1.2, -1); } else leaf(.05, L - .1, 1.25, 1); });
+    const pn = (g, w) => { k === 'D' ? g.box('panel', 0, .01, -.02, w, h - .01, .02, DOORC) : g.box('glass', 0, .01, -.01, w, h - .02, .01, W1); if (k !== 'D') { g.box('metal', w - .04, .01, -.02, w, h - .02, .02, FRM); g.box('metal', 0, .01, -.02, .04, h - .02, .02, FRM); } }, leaf = (x, w, a, s) => { b.push([s, 0, 0, 1, x, 0]); leafOf(b, a, w, g => pn(g, w)); b.pop(); };
+    if (k === 'Z') { leafOf(b, 0, L, g => { for (const e of [0, 1]) for (let i = 0; i < 3; i++) { const s = e ? -1 : 1; g.push([s * Math.cos(1.25), Math.sin(1.25), -Math.sin(1.25) * s, Math.cos(1.25), e ? L - .08 - i * .14 : .08 + i * .14, 0]); pn(g, .8); g.pop(); } }, { vis: 'open' }); leafOf(b, 0, L, g => { const n = Math.max(2, Math.round(L / .8)); for (let i = 0; i < n; i++) { g.push([1, 0, 0, 1, .03 + i * (L - .06) / n, 0]); pn(g, (L - .06) / n); g.pop(); } }, { vis: 'shut' }); } else if (L > 1.5) { leaf(.05, L / 2 - .06, 1.2, 1); leaf(L - .05, L / 2 - .06, 1.2, -1); } else leaf(.05, L - .1, 1.25, 1); });
   for (const c of p.cl) { b.cyl('conc', c[0] * CM, c[1] * CM, c[2] * CM, 0, H - .01, W1, 24); seg(c[0] - c[2] * .7, c[1], c[0] + c[2] * .7, c[1], c[2] * 1.5); }
   for (const [x, z, L, w, a] of p.stall || []) { const r = a * Math.PI / 180; b.push([Math.cos(r), Math.sin(r), -Math.sin(r), Math.cos(r), x * CM, z * CM]); const l = L * CM / 2, d = w * CM / 2; b.poly('f_conc2', [[-l, .012, -d], [-l, .012, d], [l, .012, d], [l, .012, -d]], [0, 1, 0], [[0, 0], [0, 2.4], [5, 2.4], [5, 0]], W1); for (const q of [[-l, -d, l, -d + .08], [-l, d - .08, l, d], [-l, -d, -l + .08, d]]) b.poly('matte', [[q[0], .02, q[1]], [q[0], .02, q[3]], [q[2], .02, q[3]], [q[2], .02, q[1]]], [0, 1, 0], [[0, 0], [0, 1], [1, 1], [1, 0]], WHT); b.box('matte', -l + .8, .012, -d * .7, -l + .95, .11, d * .7, DRK); b.pop(); }
   if (o.ceiling) { for (const t of p.cv) triP(top, 'ceil', t, H, W1, 1); for (const [x, z] of p.lt) top.box('lite', x * CM - .3, H - .05, z * CM - .3, x * CM + .3, H - .004, z * CM + .3, W1); }
@@ -359,7 +362,7 @@ export function buildPlate(p, units, o) {
   if (o.ceiling) { for (const r of p.slab) { const x0 = r[0] * CM, z0 = r[1] * CM, x1 = x0 + r[2] * CM, z1 = z0 + r[3] * CM; top.poly('ceil', [[x0, H, z0], [x1, H, z0], [x1, H, z1], [x0, H, z1]], [0, -1, 0], [[x0, z0], [x1, z0], [x1, z1], [x0, z1]]); }
     for (const u of U) for (const r of u.rooms) if (!r.k && !r.v) for (const q of r.r) { if (q[2] < 90 || q[3] < 90) continue; const nx = Math.max(1, Math.round(q[2] / 260)), nz = Math.max(1, Math.round(q[3] / 260)); for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) { const x = (q[0] + (i + .5) * q[2] / nx) * CM, z = (q[1] + (j + .5) * q[3] / nz) * CM; top.box('lite', x - .28, H - .03, z - .28, x + .28, H - .002, z + .28, W1); } }
     for (const [, , rs] of p.fl) for (const q of rs) if (q[2] > 100 && q[3] > 100) for (let x = q[0] + 90; x < q[0] + q[2] - 40; x += 260) for (let z = q[1] + 70; z < q[1] + q[3] - 40; z += 260) top.box('lite', x * CM - .1, H - .02, z * CM - .1, x * CM + .1, H - .002, z * CM + .1, W1); }
-  return { arch: b.g, furn: fur.g, top: top.g, units: U, blocked, ao: aoMap(wm, fm, gw, gh), grid: { gw, gh, G, px, pz } };
+  return { doors: b.doors, arch: b.g, furn: fur.g, top: top.g, units: U, blocked, ao: aoMap(wm, fm, gw, gh), grid: { gw, gh, G, px, pz } };
 }
 
 // 벽·가구 밑동이 바닥에 드리우는 음영을 미리 계산
