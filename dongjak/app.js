@@ -141,8 +141,11 @@ let ht; const hint = t => { const h = $('hint'); h.textContent = t; h.hidden = f
 function goFloor(f, keep, dy = 0) { // keep: 같은 자리에 서 있기(계단)
   const a = loc(S.b, S.f), b = loc(S.b, f), sx = b.o[0] - a.o[0], sz = b.o[1] - a.o[1]; S.f = f; const g = { ...goal }, c = { ...cam }; mount(); if (keep) { for (const [o, s] of [[goal, g], [cam, c]]) Object.assign(o, s, { x: s.x + sx, z: s.z + sz, y: s.y + dy }); if (solid(goal.x, goal.z)) out: for (let r = .05; r < .7; r += .05) for (let k = 0; k < 16; k++) { const x = goal.x + Math.cos(k * .3927) * r, z = goal.z + Math.sin(k * .3927) * r; if (!solid(x, z) && inStair(x, z)) { cam.x += x - goal.x; cam.z += z - goal.z; goal.x = x; goal.z = z; break out; } } } setHash(`b-${S.b}-${f}`); V.cam.fov = $('stage').clientWidth < 600 ? 78 : 66; act();
 }
+// 승강기 소리: 호출음(call)과 도착음(arr). 단말기 저장분에서도 나도록 통째로 받아 둔다. 도착음은 손을 뗀 뒤에 울리므로 층을 누를 때 미리 풀어 둔다(iOS)
+const SND = {}; for (const k of ['call', 'arr']) fetch(`data/lift_${k}.mp3`).then(r => r.ok ? r.arrayBuffer() : Promise.reject(r.status)).then(b => { const a = SND[k] = new Audio(URL.createObjectURL(new Blob([b], { type: 'audio/mpeg' }))); a.preload = 'auto'; }).catch(e => console.warn('승강기 소리', k, e));
+const ring = k => { const a = SND[k]; if (!a) return; a.muted = false; a.currentTime = 0; a.play().catch(() => { }); }, arm = k => { const a = SND[k]; if (!a) return; a.muted = true; a.play().then(() => { if (a.muted) { a.pause(); a.currentTime = 0; a.muted = false; } }).catch(() => { a.muted = false; }); };
 let riding = 0; function ride(f, i) {
-  if (riding || f === S.f) return; riding = 1; const o = $('lift'), n = $('lfn'), a = S.f, st = Math.sign(f - a), fs = floorsOf(S.b), i0 = fs.indexOf(a), N = Math.abs(fs.indexOf(f) - i0), dt = Math.min(260, 1700 / N); o.hidden = false; $('pick').hidden = true; $('lfd').textContent = st > 0 ? '올라갑니다' : '내려갑니다'; let k = 0; const tick = () => { n.textContent = FN(fs[i0 + st * k]); if (k++ < N) setTimeout(tick, dt); else { goFloor(f); enter(hall(i)); setTimeout(() => { o.hidden = true; riding = 0; }, 260); } }; n.textContent = FN(a); setTimeout(tick, 320);
+  if (riding || f === S.f) return; riding = 1; arm('arr'); const o = $('lift'), n = $('lfn'), a = S.f, st = Math.sign(f - a), fs = floorsOf(S.b), i0 = fs.indexOf(a), N = Math.abs(fs.indexOf(f) - i0), dt = Math.min(260, 1700 / N); o.hidden = false; $('pick').hidden = true; $('lfd').textContent = st > 0 ? '올라갑니다' : '내려갑니다'; let k = 0; const tick = () => { n.textContent = FN(fs[i0 + st * k]); if (k++ < N) setTimeout(tick, dt); else { ring('arr'); goFloor(f); enter(hall(i)); setTimeout(() => { o.hidden = true; riding = 0; }, 900); } }; n.textContent = FN(a); setTimeout(tick, 320);
 }
 // ── 비행(단지 안을 자유롭게) ──
 function toFly(p) {
@@ -160,7 +163,7 @@ function act() { // 상황 버튼
   else if (S.view === 'walk' && !S.u) { const l = loc(S.b, S.f), i = evs(l).findIndex(e => { const o = evDoor(e, .3); return Math.hypot(cam.x - o.x, cam.z - o.z) < 1.7 && clear(cam.x, cam.z, o.x, o.z); }); if (i >= 0 && !inStair(cam.x, cam.z)) { t = '승강기 타기'; fn = () => liftMenu(i); } else if (hitUnit(cam.x, cam.z)) { t = '승강기홀로 나가기'; fn = () => enter(hall()); } }
   if (a.dataset.t !== t) { a.dataset.t = t; a.textContent = t; a.hidden = !t; if (!t) $('pick').hidden = true; } a._f = fn;
 }
-function liftMenu(i) { const o = $('pick'); o.innerHTML = `<b>${S.b}동 승강기</b><div>${floorsOf(S.b).slice().reverse().map(f => `<button data-ride="${f}" data-i="${i}" ${f === S.f ? 'aria-current="true"' : ''}>${SN(f)}</button>`).join('')}</div>`; o.hidden = !o.hidden; }
+function liftMenu(i) { const o = $('pick'); o.innerHTML = `<b>${S.b}동 승강기</b><div>${floorsOf(S.b).slice().reverse().map(f => `<button data-ride="${f}" data-i="${i}" ${f === S.f ? 'aria-current="true"' : ''}>${SN(f)}</button>`).join('')}</div>`; o.hidden = !o.hidden; if (!o.hidden) ring('call'); }
 
 // ── 옆 패널 ──
 function drawMap() { // 동 배치와 나란히 놓은 배치도(위쪽이 북서)
