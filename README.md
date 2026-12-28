@@ -11,8 +11,9 @@
 | --- | --- | --- |
 | 송파 창의혁신 공공주택 | `songpa/` | 2023년 설계공모 당선안 도면(서울시 PROJECT SEOUL 공개, 설계 (주)피에이씨건축사사무소 외) |
 | 개포 구룡마을 주상복합(F2) | `guryong/` | 2026년 설계공모 당선안 도면 |
+| 동작구수방사 공공주택 | `dongjak/` | LH 공공분양 팸플릿과 입주자모집공고문, 주변 1km는 지도 자료 © OpenStreetMap contributors(ODbL) |
 
-설계 저작권은 각 설계자에게 있습니다. 도면 원본은 이 저장소에 없습니다. 추정한 부분은 각 단지 화면의 ‘도면 근거’에 적었습니다.
+설계 저작권은 각 설계자에게 있습니다. `dongjak/data/`의 `around.png`와 `site.json` 가운데 주변 땅·건물·다리 자료는 [OpenStreetMap](https://www.openstreetmap.org/copyright)에서 옮긴 것으로 ODbL을 따릅니다. 도면 원본은 이 저장소에 없습니다. 추정한 부분은 각 단지 화면의 ‘도면 근거’에 적었습니다.
 
 ## 고치는 곳
 

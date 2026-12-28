@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>동작구수방사 3D 모델하우스</title>
+<meta name="claude:search" content="서울 노량진 동작구수방사 공공주택을 팸플릿 도면 치수대로 세운 3D 단지 모형. 101·102·103동 공공분양과 행복주택, 군관사 104·105동, 59A와 59B 세대 평면, 1층 커뮤니티까지 층마다 들어가 걸어 다닌다. 한강, 한강철교, 원효대교, 63빌딩, 노량진수산시장, 사육신공원 등 주변 1km를 함께 세웠다. 층·호별 평형 배치표, 계절·시간별 햇빛. 아파트 조감도, 건축 렌더링, 3D 모델하우스.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<style>
+/* 팸플릿의 남색(동 표시)과 59A 하늘·59B 분홍을 그대로 쓴다. 바탕은 모형 스튜디오의 회백색. */
+:root{color-scheme:light;--panel:#fbfbf8;--ink:#1f2522;--sub:#626a64;--line:#dfe2da;--soft:#eff1ea;--acc:#2b4a9b;--accink:#fff;--lawn:#c4dca0;--lawn2:#e4e9df;--bld:#fff;--stage:#d2d1cc}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--panel:#1b2022;--ink:#eef1ec;--sub:#a4ada7;--line:#343b3d;--soft:#272e30;--acc:#8fb0f5;--accink:#0e1730;--lawn:#4f6a3a;--lawn2:#2b3331;--bld:#dfe3dc;--stage:#23292b}}
+:root[data-theme=dark]{color-scheme:dark;--panel:#1b2022;--ink:#eef1ec;--sub:#a4ada7;--line:#343b3d;--soft:#272e30;--acc:#8fb0f5;--accink:#0e1730;--lawn:#4f6a3a;--lawn2:#2b3331;--bld:#dfe3dc;--stage:#23292b}
+*{box-sizing:border-box;min-width:0}html,body{height:100%}
+body{margin:0;overflow:hidden;background:var(--stage);color:var(--ink);font:15px/1.5 "Apple SD Gothic Neo","Pretendard","Noto Sans KR","Malgun Gothic",system-ui,sans-serif;-webkit-text-size-adjust:100%;overscroll-behavior:none}
+button,input{font:inherit;color:inherit}button{cursor:pointer;background:none;border:0;padding:0}[hidden]{display:none!important}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#stage{position:fixed;inset:0 0 0 336px}
+#gl{width:100%;height:100%;display:block;touch-action:none;cursor:grab}#gl:active{cursor:grabbing}
+#labels{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+#labels b{position:absolute;left:0;top:0;transform:translate(-50%,-50%);white-space:nowrap;font-size:12.5px;font-weight:600;line-height:1.25;color:#1f2522;background:rgba(255,255,255,.82);padding:2px 7px;border-radius:5px;text-align:center;will-change:transform}
+#labels b.u{font-size:14px;font-weight:800;background:#1f2522;color:#fff;padding:3px 9px}
+#labels b small{display:block;font-size:11.5px;font-weight:500;color:#58605a}
+#load{position:fixed;inset:0;z-index:9;background:var(--panel);display:grid;place-content:center;gap:8px;padding:24px;text-align:center}
+#load h1{margin:0;font-size:30px;line-height:1.15;letter-spacing:-.03em;font-weight:800}#load p{margin:0;color:var(--sub)}
+#bar{width:min(280px,70vw);height:6px;margin:8px auto 0;background:var(--soft);border-radius:3px;overflow:hidden}#bar i{display:block;height:100%;width:4%;background:var(--acc);transition:width .2s}
+#tag{position:absolute;left:18px;top:16px;pointer-events:none;background:var(--panel);border-radius:10px;padding:8px 14px;box-shadow:0 2px 14px rgba(20,28,24,.18);display:flex;gap:8px;align-items:baseline}
+#tag h2{margin:0;font-size:18px;line-height:1.3;letter-spacing:-.02em;font-weight:800;white-space:nowrap}#tag p{margin:0;font-size:15px;font-weight:600;color:var(--sub);white-space:nowrap}
+#lvs{position:absolute;left:50%;top:16px;transform:translateX(-50%)}
+#tools{position:absolute;left:50%;bottom:20px;transform:translateX(-50%);display:flex;gap:8px;max-width:calc(100% - 24px)}
+.seg{display:flex;background:var(--panel);border-radius:12px;padding:4px;box-shadow:0 2px 14px rgba(20,28,24,.18)}
+.seg button{min-height:44px;padding:0 15px;border-radius:9px;font-weight:700;font-size:15px;white-space:nowrap;color:var(--sub)}#lvs button{padding:0 22px;font-size:16px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--panel)}
+#flr{position:absolute;right:16px;top:50%;transform:translateY(-50%);width:54px;background:var(--panel);border-radius:14px;box-shadow:0 2px 14px rgba(20,28,24,.18);padding:4px;display:grid;gap:2px}
+#flr>button{height:40px;font-size:13px;color:var(--sub);border-radius:10px}#flr .fl{max-height:min(46vh,420px);overflow-y:auto;scrollbar-width:none;position:relative}#flr .fl::-webkit-scrollbar{display:none}
+#flr .fl button{display:block;letter-spacing:-.03em;width:100%;height:36px;border-radius:9px;font-weight:700;font-size:15px;font-variant-numeric:tabular-nums}#flr .fl button[aria-pressed=true]{background:var(--acc);color:var(--accink)}
+#stick{position:absolute;left:26px;bottom:26px;width:116px;height:116px;border-radius:50%;background:rgba(251,251,248,.62);touch-action:none;box-shadow:0 1px 10px rgba(20,28,24,.2)}
+#stick i{position:absolute;left:33px;top:33px;width:50px;height:50px;border-radius:50%;background:#1f2522;opacity:.85}
+#alt{position:absolute;right:20px;bottom:26px;display:grid;gap:8px}#alt button{width:64px;height:58px;border-radius:14px;background:var(--panel);font-weight:800;box-shadow:0 2px 14px rgba(20,28,24,.18);touch-action:none;user-select:none;-webkit-user-select:none}
+#act{position:absolute;left:50%;bottom:34px;transform:translateX(-50%);min-height:52px;padding:0 24px;border-radius:14px;background:var(--acc);color:var(--accink);font-weight:800;font-size:17px;box-shadow:0 4px 20px rgba(20,28,24,.3);white-space:nowrap}
+#exit{position:absolute;right:18px;top:16px;min-height:44px;padding:0 18px;border-radius:12px;background:var(--panel);font-weight:700;box-shadow:0 2px 14px rgba(20,28,24,.18)}
+#pick{position:absolute;left:50%;bottom:98px;transform:translateX(-50%);background:var(--panel);border-radius:16px;padding:12px;box-shadow:0 6px 30px rgba(20,28,24,.35);width:min(328px,calc(100% - 32px))}#pick b{display:block;margin:0 4px 8px}#pick div{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}#pick button{height:46px;border-radius:10px;background:var(--soft);font-weight:700;font-size:16px}#pick [aria-current]{background:var(--ink);color:var(--panel)}
+#lift{position:absolute;inset:0;background:#171b1a;color:#fff;display:grid;place-content:center;text-align:center;z-index:5}#lift b{font-size:72px;line-height:1;letter-spacing:-.04em;font-variant-numeric:tabular-nums}#lift span{margin-top:10px;color:#b9c1bb}
+#hint{position:absolute;left:50%;top:78px;transform:translateX(-50%);background:rgba(31,37,34,.88);color:#fff;font-size:14px;font-weight:600;padding:8px 14px;border-radius:10px;max-width:calc(100% - 32px);text-align:center;pointer-events:none}
+.lm .pill{min-height:40px;font-size:14px;padding:0 11px}.ho u.sm{font-size:9.5px;letter-spacing:-.05em;text-align:center;line-height:1.1}
+</style>
+<main id="stage">
+  <canvas id="gl" tabindex="0" role="application" aria-label="3D 평면 모형. 끌면 회전하고 두 손가락이나 휠로 확대합니다."></canvas>
+  <div id="labels" aria-hidden="true"></div>
+  <div id="tag" hidden><h2 id="tt"></h2><p id="ts"></p></div>
+  <div id="lvs" class="seg" role="group" aria-label="보기 단계"><button data-lv="site">단지</button><button data-lv="bldg">동</button><button data-lv="floor">단층</button></div>
+  <button id="exit" hidden></button>
+  <div id="hint" hidden></div>
+  <nav id="flr" aria-label="층 고르기" hidden></nav>
+  <div id="stick" hidden aria-label="이동 조이스틱"><i></i></div>
+  <div id="alt" hidden><button data-a="1" aria-label="위로">위</button><button data-a="-1" aria-label="아래로">아래</button></div>
+  <div id="pick" hidden></div>
+  <button id="act" hidden></button>
+  <div id="tools"><div class="seg" id="views" role="group" aria-label="보기 방식"></div><div class="seg" id="opts" role="group" aria-label="표시"></div></div>
+  <div id="lift" hidden><b id="lfn"></b><span id="lfd"></span></div>
+</main>
+
+<style>
+#side{position:fixed;inset:0 auto 0 0;width:336px;background:var(--panel);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;border-inline-end:1px solid var(--line)}
+#side header{padding:16px 18px 10px}#side h1{margin:0;font-size:19px;line-height:1.25;font-weight:800;letter-spacing:-.025em}
+#side header p{margin:3px 0 0;font-size:13px;color:var(--sub)}#grab{display:none}
+#map{display:block;width:100%;height:auto;padding:0 14px 14px}
+#map .lawn{fill:var(--lawn2)}#map .rail{fill:#d9d2dc;opacity:.8}#map .site{fill:var(--lawn);stroke:#5b635d;stroke-width:2.5;stroke-dasharray:14 5 3 5}#map .dk{fill:#ecdcbd}#map .st{fill:#dd9a63;opacity:.85}#map .pod{fill:#fff;fill-opacity:.55;stroke:#8a9389;stroke-width:1.5}
+#map g.b{cursor:pointer}#map g.b path{fill:var(--bld);stroke:#3e4641;stroke-width:3}#map g.b text{font-size:40px;font-weight:800;fill:#1f2522;text-anchor:middle;dominant-baseline:central;pointer-events:none}
+#map g.b.on path{fill:var(--acc);stroke:var(--acc)}#map g.b.on text{fill:var(--accink)}#map g.b:focus-visible{outline:none}#map g.b:focus-visible path{stroke:var(--ink);stroke-width:7}#map .cap{font-size:25px;fill:#3e4641;font-weight:600;text-anchor:middle;dominant-baseline:central}#map g.ex path{fill:#c9ced3}#map .n path{fill:none;stroke:var(--sub);stroke-width:4}#map .n text{font-size:24px;font-weight:700;fill:var(--sub);text-anchor:middle}
+#side section{padding:14px 18px;border-top:1px solid var(--line)}#side section h3{margin:0 0 8px;font-size:14px;font-weight:700;color:var(--sub)}
+.row{display:flex;flex-wrap:wrap;gap:7px}.pill{min-height:44px;padding:0 13px;border:1px solid var(--line);border-radius:10px;font-weight:700;font-size:15px;text-align:start;line-height:1.2;background:var(--panel)}
+.pill small{display:block;font-weight:500;font-size:13px;color:var(--sub)}.pill[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--panel)}.pill[aria-pressed=true] small{color:inherit;opacity:.75}
+.ut{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.ut .pill{padding:7px 10px}
+#info h2{margin:0;font-size:30px;line-height:1.1;letter-spacing:-.03em;font-weight:800}#info>p{margin:4px 0 0;color:var(--sub);font-size:14px}
+.back{min-height:44px;margin:-8px 0 0;font-weight:700;color:var(--acc)}
+dl{display:grid;grid-template-columns:1fr 1fr;gap:10px 12px;margin:14px 0 0}dt{font-size:13px;color:var(--sub)}dd{margin:0;font-size:20px;font-weight:800;letter-spacing:-.02em}
+.rooms{list-style:none;margin:12px 0 0;padding:0}.rooms li{display:grid;grid-template-columns:96px 1fr 58px;align-items:center;gap:8px;min-height:27px;font-size:14px}.rooms i{height:8px;border-radius:2px;background:var(--lawn);width:var(--w)}.rooms i.k{background:#dfa35d}.rooms span:last-child{text-align:end;font-variant-numeric:tabular-nums;font-weight:600}
+.fin{display:flex;gap:12px;margin-top:14px;align-items:flex-start}.fin i{flex:none;width:44px;height:44px;border-radius:8px;border:1px solid var(--line)}.fin b{display:block}.fin span{font-size:13.5px;line-height:1.45;color:var(--sub)}.alt.cta{background:var(--soft);color:var(--ink);margin-top:8px}
+.toggle{min-height:44px;padding:0 16px;border-radius:10px;background:var(--soft);font-weight:700}.toggle[aria-pressed=true]{background:var(--acc);color:var(--accink)}.cta{width:100%;min-height:48px;border-radius:12px;background:var(--acc);color:var(--accink);font-weight:800;font-size:16px;margin-top:14px}
+.sun{display:grid;gap:10px}.sun .seg{box-shadow:none;background:var(--soft);padding:3px}.sun .seg button{flex:1;min-height:42px;padding:0}
+.sun label{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;font-weight:700}.sun output{font-variant-numeric:tabular-nums;width:52px;text-align:end}
+input[type=range]{-webkit-appearance:none;appearance:none;height:44px;background:none;width:100%;margin:0}input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:var(--line)}input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;margin-top:-10px;border-radius:50%;background:var(--acc);border:3px solid var(--panel);box-shadow:0 1px 5px rgba(0,0,0,.3)}input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:var(--line)}input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:var(--acc);border:3px solid var(--panel)}
+.hh{margin:20px 0 8px!important;font-size:14px;font-weight:700;color:var(--sub)}.lg{display:flex;flex-wrap:wrap;gap:4px 12px;margin:0 0 8px!important;font-size:13px!important}.lg i,.lg u{display:inline-block;width:12px;height:12px;border-radius:3px;margin-inline-end:5px;vertical-align:-1px}.s59A i{background:#4fb3e8}.s59B i{background:#f29bbf}
+.ho{display:grid;grid-template-columns:26px repeat(var(--n),minmax(0,1fr));grid-auto-rows:32px;gap:2px;font-variant-numeric:tabular-nums}.ho>i,.ho>b{display:grid;place-content:center;font-style:normal;font-size:12px;color:var(--sub);font-weight:600;white-space:nowrap}.ho>i{letter-spacing:-.04em}.ho>b.on{background:var(--acc);color:var(--accink);border-radius:6px}
+.ho button{background:var(--c);color:#16211d;border-radius:5px;font-size:12px;font-weight:700;letter-spacing:-.03em;padding:0;min-width:0;line-height:1.15}.ho button small{display:block;font-size:11px;font-weight:600}.ho button[aria-pressed=true]{outline:3px solid var(--ink);outline-offset:-1px;position:relative;z-index:1}.ho u,.lg u{text-decoration:none;border-radius:5px;background:repeating-linear-gradient(135deg,var(--line) 0 2px,var(--soft) 2px 6px);display:grid;place-content:center;font-size:12px;color:var(--sub);font-weight:600}.lg u{display:inline-block;border-radius:3px}.nt{font-size:12.5px!important;line-height:1.5;margin:8px 0 0!important;color:var(--sub)}
+.mx{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:15px}.mx th,.mx td{padding:0 4px;height:36px;text-align:end;border-top:1px solid var(--line);font-weight:500}.mx thead th{font-size:13px;color:var(--sub);border:0;height:26px}.mx th:first-child{text-align:start;padding-inline-start:0}.mx button{font-weight:800;min-height:36px;min-width:52px;text-align:start;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:4px}.mx .z{color:var(--sub);opacity:.6}.mx .t th,.mx .t td{font-weight:800}
+.src p{margin:0 0 8px;font-size:13.5px;line-height:1.55;color:var(--sub)}
+@media(max-width:760px){
+  .fp #side{display:none}.fp #stage{inset:0}
+  body:not(.fp) #stage{inset:0 0 176px 0}#side{inset:auto 0 0 0;width:auto;height:196px;border:0;border-radius:18px 18px 0 0;box-shadow:0 -3px 18px rgba(20,28,24,.2);transition:height .25s;overflow:hidden}
+  #side.open{height:82%;overflow-y:auto}#grab{display:grid;place-content:center;width:100%;height:26px;position:sticky;top:0;background:var(--panel);z-index:2}#grab::before{content:"";width:44px;height:5px;border-radius:3px;background:var(--line)}
+  #side header{padding:0 18px 8px}#side header p{display:none}#side header h1{font-size:16px}
+  #info h2{font-size:26px}#tag{left:12px;top:12px;padding:7px 11px;gap:6px;max-width:calc(100% - 118px);overflow:hidden}#tag h2{font-size:16px}#tag p{font-size:13.5px}#exit{top:12px;right:12px}#hint{top:70px}#lvs{top:12px}#lvs button{padding:0 18px}#flr{right:8px;width:48px}#flr .fl{max-height:32vh}#alt{right:12px;bottom:34px}#act{bottom:166px;font-size:16px}#pick{bottom:226px;max-height:44vh;overflow:auto}
+  #tools{bottom:32px;gap:6px}.seg button{padding:0 11px;font-size:14px}#stick{bottom:34px;left:14px}#map{max-width:440px;margin:auto}
+}
+@media(max-width:400px){.seg button{padding:0 8.5px;font-size:13.5px}}
+</style>
+<aside id="side">
+  <button id="grab" aria-label="목록 펼치기" aria-expanded="false"></button>
+  <header><h1>동작구수방사 공공주택</h1><p>팸플릿 도면을 치수대로 세우고 한강까지 이은 3D 모델하우스</p></header>
+  <section id="info" style="border-top:0;padding-top:4px"></section>
+  <svg id="map" viewBox="0 0 1000 800" role="group" aria-label="단지 배치도에서 동 고르기"></svg>
+  <section id="mixs" hidden></section>
+  <section><h3>세대 타입</h3><div class="ut" id="types"></div></section>
+  <section class="sun"><div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><div><b>햇빛 시뮬레이션</b><div style="font-size:13.5px;color:var(--sub);line-height:1.45">끄면 밝기가 일정한 조명으로 봅니다</div></div><button id="sun" class="toggle" aria-pressed="false">꺼짐</button></div>
+    <div id="sunb" hidden><div class="seg" id="season" role="group" aria-label="계절"><button data-s="0">하지</button><button data-s="1">춘·추분</button><button data-s="2">동지</button></div>
+    <label for="hour"><span>시각</span><input id="hour" type="range" min="6" max="20" step="0.25" value="10.5"><output id="hourv">10:30</output></label></div>
+  </section>
+  <section class="src"><h3>도면 근거</h3>
+    <p>LH 동작구수방사 공공분양 팸플릿(단지배치도, 동호배치도, 59A·59B 평면도, 커뮤니티 평면, 조감도, 투시도)과 입주자모집공고문을 읽어 세웠습니다. 층·호별 세대는 101동 107세대, 102동 126세대, 103동 115세대로 자료와 같습니다.</p>
+    <p>104·105동은 공고문에 전체가 군관사이며 분양하거나 임대하지 않는다고 적혀 있습니다. 평면이 없어 배치도 외곽선과 조감도로 겉모습만 세웠습니다.</p>
+    <p>추정한 것: 층고(기준층 2.9m), 계단·승강기 자리의 용도, 창 높이, 천장고 2.4m, 2층과 스카이라운지·게스트하우스·주민카페·방과후돌봄의 내부, 가구, 나무와 사람. 지하 3개 층은 도면이 없어 넣지 않았습니다. 방음벽은 공고문에 따라 디자인과 재질이 바뀔 수 있습니다.</p>
+    <p>주변 1km는 지도 자료 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>에서 땅과 건물 외곽을 옮겼습니다. 63빌딩(249m), 래미안트윈파크, 유원강변 등은 알려진 층수를 썼고, 그 밖의 건물 높이와 언덕 높이는 추정입니다. 지도에 건물 외곽이 없는 주택가와 재개발 구역은 비워 두었습니다. 원효대교는 1km 밖이지만 다리와 그 사이 강만 이었습니다.</p>
+    <p>LH의 공식 자료가 아니며 실제 시공과 다를 수 있습니다.</p>
+  </section>
+</aside>
+<div id="load"><h1>동작구수방사<br>3D 모델하우스</h1><p id="lp">도면을 불러오는 중</p><div id="bar"><i></i></div></div>
+<script type="module" src="app.js"></script>
+</body>
+</html>

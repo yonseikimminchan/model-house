@@ -53,6 +53,17 @@
      "type": "image/png"
     }
    ]
+  },
+  {
+   "name": "동작구수방사 공공주택",
+   "url": "./dongjak/",
+   "icons": [
+    {
+     "src": "icons/192.png",
+     "sizes": "192x192",
+     "type": "image/png"
+    }
+   ]
   }
  ]
 }
