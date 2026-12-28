@@ -236,7 +236,7 @@ function opening(b, op, facK, full, walk) {
   else if (k === 'K') { lin(0, 1.05); lin(2.1, H); frame(1.05, 2.1, Math.max(2, Math.round(L / .8)), 1); b.box('stone2', .01, 1.05, 0, L - .01, 1.07, T, STO); }
   else if (k === '~') { lin(0, .28); lin(2.25, H); frame(.28, 2.25, Math.max(2, Math.round(L / 1.05)), 1); b.box('stone2', .01, .28, 0, L - .01, .3, T, STO); }
   else if (k === 'Q') { lin(H - .12, H); frame(0, H - .12, Math.max(2, Math.round(L / 1.55))); }
-  else if (k === 'v' || k === 'Y') { lin(2.12, H); b.box('metal', 0, 0, 0, .05, 2.12, T, STL); b.box('metal', L - .05, 0, 0, L, 2.12, T, STL); }
+  else if (k === 'v' || k === 'Y') { lin(2.12, H); for (const [p, q] of [[0, .05], [L - .05, L]]) b.box('metal', p, 0, 0, q, 2.12, T, hex(0x54453a)); }
   else if (k === 'G') { lin(0, .06); lin(2.2, H); frame(.06, 2.2, Math.max(2, Math.round(L / 1)), 1); }
   else if (k === 'L') { lin(0, .1); lin(2.2, H); const z = m; for (let y = .14; y < 2.18; y += .085) b.poly('metal', [[0, y, z - .05], [0, y + .05, z + .05], [L, y + .05, z + .05], [L, y, z - .05]].map(p => [p[0], Math.min(p[1], b.cut), p[2]]), [0, .8, -.5], [[0, 0], [0, 1], [1, 1], [1, 0]], STL); for (const x of [0, L / 2 - .02, L - .04]) b.box('metal', x, .1, z - .055, x + .04, 2.2, z + .055, FRM); }
   else if (k === 'Z') { lin(2.3, H); b.box('metal', 0, 0, m - .04, L, .015, m + .04, FRM); b.box('metal', 0, 2.26, m - .05, L, 2.3, m + .05, FRM); // 접이문: 양 끝으로 접어 연 상태
@@ -279,7 +279,7 @@ function lift(b, s) {
   const a = W / 2 - .18, c0 = -D / 2 + .3, c1 = D / 2 - .16;
   b.box('stone2', -a, 0, c0, a, .02, c1, hex(0x8f9290)); b.box('metal', -a, .02, c0, a, 2.2, c0 + .04, STL); b.box('metal', -a, .02, c0, -a + .04, 2.2, c1, STL); b.box('metal', a - .04, .02, c0, a, 2.2, c1, STL);
   b.box('mirror', -a + .1, .9, c0 + .04, a - .1, 1.9, c0 + .05, hex(0xdfe8ea)); b.box('metal', -a + .1, .8, c0 + .08, a - .1, .84, c0 + .12, STL);
-  b.box('metal', -.55, 0, D / 2 + .02, -.18, 2.1, D / 2 + .06, STL); b.box('metal', .18, 0, D / 2 + .02, .55, 2.1, D / 2 + .06, STL);
+  for (const [p, q] of [[-.55, -.004], [.004, .55]]) b.box('metal', p, 0, D / 2 + .02, q, 2.1, D / 2 + .06, hex(0xa87d55)); // 실내에서는 lift.js가 문이 움직이는 승강기를 세운다
   b.pop();
 }
 function railing(b, r, glass, h = 1.1) {
@@ -340,7 +340,7 @@ export function buildPlate(p, units, o) {
     for (const q of [...p.walls, ...p.ops.map(q => q[1] === 'h' ? [q[2], q[4], q[3] - q[2], q[5] - q[4]] : [q[4], q[2], q[5] - q[4], q[3] - q[2]])]) { const x0 = Math.max(q[0], R[0]), y0 = Math.max(q[1], R[1]), x1 = Math.min(q[0] + q[2], R[2]), y1 = Math.min(q[1] + q[3], R[3]); if (x1 - x0 < 4 || y1 - y0 < 4) continue; b.box('wall', x0 * CM, H, y0 * CM, x1 * CM, up + 2.5, y1 * CM, W1); b.box('wall', x0 * CM, -dn, y0 * CM, x1 * CM, 0, y1 * CM, W1); }
     const x0 = s[0] * CM, z0 = s[1] * CM, x1 = x0 + s[2] * CM, z1 = z0 + s[3] * CM, e = .02; for (const [ya, yb] of [[H, up + 2.45], [-dn - .05, -.02]]) for (const q of [[x0 - e - .03, z0 - e, x0 - e, z1 + e], [x1 + e, z0 - e, x1 + e + .03, z1 + e], [x0 - e, z0 - e - .03, x1 + e, z0 - e], [x0 - e, z1 + e, x1 + e, z1 + e + .03]]) b.box('wall', q[0], ya, q[1], q[2], yb, q[3], W1);
     b.box('ceil', s[0] * CM, up + 2.4, s[1] * CM, (s[0] + s[2]) * CM, up + 2.45, (s[1] + s[3]) * CM, W1); b.noclip--; }
-  for (const s of p.ev) lift(b, s);
+  if (!o.ceiling) for (const s of p.ev) lift(b, s);
   const flat = (k, r, y, col) => { const x0 = r[0] * CM, z0 = r[1] * CM, x1 = x0 + r[2] * CM, z1 = z0 + r[3] * CM; b.poly(k, [[x0, y, z0], [x0, y, z1], [x1, y, z1], [x1, y, z0]], [0, 1, 0], [[x0, z0], [x0, z1], [x1, z1], [x1, z0]], col); };
   for (const [m, , rs] of p.fl) for (const r of rs) flat('f_' + m, r, p.sg ? .018 : 0); for (const k of p.gk || []) flat('f_' + k[5], k.slice(1, 5), 0);
   const U = [];
