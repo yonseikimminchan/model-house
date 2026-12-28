@@ -1,3 +1,4 @@
+import { doorway } from './lift.js';
 // 도면 데이터(cm) → 3D 형상. 재질별로 하나의 메시로 묶어 그린다.
 export let H = 2.4;            // 천장고(m)
 const CM = 0.01;
@@ -263,14 +264,14 @@ function stairs(b, s, up, dn, walk) {
   rail(.05, 0, up); rail(-.05, 0, -dn); if (walk) { rail(-.05, 2 * up, up); }
   if (walk) b.noclip--; b.pop();
 }
-function lift(b, s) {
+function lift(b, s, d) {
   const [x, y, w, h, o] = s, sw = o === 'E' || o === 'W', W = (sw ? h : w) * CM, D = (sw ? w : h) * CM;
   b.push([...ROT[{ N: 'S', S: 'N', E: 'W', W: 'E' }[o]], (x + w / 2) * CM, (y + h / 2) * CM]); // 문은 +z
   const a = W / 2 - .18, c0 = -D / 2 + .3, c1 = D / 2 - .16;
   b.box('stone2', -a, 0, c0, a, .02, c1, hex(0x8f9290)); b.box('metal', -a, .02, c0, a, 2.2, c0 + .04, STL); b.box('metal', -a, .02, c0, -a + .04, 2.2, c1, STL); b.box('metal', a - .04, .02, c0, a, 2.2, c1, STL);
   b.box('mirror', -a + .1, .9, c0 + .04, a - .1, 1.9, c0 + .05, hex(0xdfe8ea)); b.box('metal', -a + .1, .8, c0 + .08, a - .1, .84, c0 + .12, STL);
-  b.box('metal', -.55, 0, D / 2 + .02, -.18, 2.1, D / 2 + .06, STL); b.box('metal', .18, 0, D / 2 + .02, .55, 2.1, D / 2 + .06, STL);
-  b.pop();
+  b.pop(); // 문은 앞 벽의 뚫린 자리에 닫아 둔다. 실내에서는 lift.js가 문이 움직이는 승강기를 세운다
+  if (d) { b.push([...ROT[{ N: 'S', S: 'N', E: 'W', W: 'E' }[o]], d.x, d.z]); for (const [p, q] of [[-d.hw, -.004], [.004, d.hw]]) b.box('metal', p, 0, -d.T * .5 - .02, q, 2.1, -d.T * .5 + .02, hex(0x55524e)); b.pop(); }
 }
 function railing(b, r, glass, h = 1.1) {
   const [x0, y0, x1, y1] = r.map(v => v * CM), v = Math.abs(x1 - x0) < Math.abs(y1 - y0), L = Math.hypot(x1 - x0, y1 - y0); if (L < .1) return;
@@ -307,7 +308,8 @@ export function buildPlate(p, units, o) {
     for (const q of [...p.walls, ...p.ops.map(q => q[1] === 'h' ? [q[2], q[4], q[3] - q[2], q[5] - q[4]] : [q[4], q[2], q[5] - q[4], q[3] - q[2]])]) { const x0 = Math.max(q[0], R[0]), y0 = Math.max(q[1], R[1]), x1 = Math.min(q[0] + q[2], R[2]), y1 = Math.min(q[1] + q[3], R[3]); if (x1 - x0 < 4 || y1 - y0 < 4) continue; b.box('wall', x0 * CM, H, y0 * CM, x1 * CM, up + 2.5, y1 * CM, W1); b.box('wall', x0 * CM, -dn, y0 * CM, x1 * CM, 0, y1 * CM, W1); }
     const x0 = s[0] * CM, z0 = s[1] * CM, x1 = x0 + s[2] * CM, z1 = z0 + s[3] * CM, e = .02; for (const [ya, yb] of [[H, up + 2.45], [-dn - .05, -.02]]) for (const q of [[x0 - e - .03, z0 - e, x0 - e, z1 + e], [x1 + e, z0 - e, x1 + e + .03, z1 + e], [x0 - e, z0 - e - .03, x1 + e, z0 - e], [x0 - e, z1 + e, x1 + e, z1 + e + .03]]) b.box('wall', q[0], ya, q[1], q[2], yb, q[3], W1);
     b.box('ceil', s[0] * CM, up + 2.4, s[1] * CM, (s[0] + s[2]) * CM, up + 2.45, (s[1] + s[3]) * CM, W1); b.noclip--; }
-  for (const s of p.ev) lift(b, s);
+  const rects = [...p.walls, ...p.ps], lifts = p.ev.map(e => { const n = rects.filter(r => r[0] < e[0] + e[2] + 120 && r[0] + r[2] > e[0] - 120 && r[1] < e[1] + e[3] + 120 && r[1] + r[3] > e[1] - 120); return doorway(p, e, (x, y) => n.some(r => x >= r[0] && x < r[0] + r[2] && y >= r[1] && y < r[1] + r[3]) || !!p.sg && blocked(x * CM, y * CM) === 1); });
+  p.ev.forEach((s, i) => { const d = lifts[i]; if (d && !d.v) { b.push([...ROT[{ N: 'S', S: 'N', E: 'W', W: 'E' }[s[4]]], d.x, d.z]); b.box('wall', -d.hw, 2.12, -d.T, d.hw, H, 0, W1, H <= b.cut + .001 ? 'cap' : 0); b.pop(); } if (!o.ceiling) lift(b, s, d); });
   const flat = (k, r, y, col) => { const x0 = r[0] * CM, z0 = r[1] * CM, x1 = x0 + r[2] * CM, z1 = z0 + r[3] * CM; b.poly(k, [[x0, y, z0], [x0, y, z1], [x1, y, z1], [x1, y, z0]], [0, 1, 0], [[x0, z0], [x0, z1], [x1, z1], [x1, z0]], col); };
   for (const [m, , rs] of p.fl) for (const r of rs) flat('f_' + m, r, 0);
   const U = [];
@@ -331,7 +333,8 @@ export function buildPlate(p, units, o) {
   if (o.ceiling) { for (const r of p.slab) { const x0 = r[0] * CM, z0 = r[1] * CM, x1 = x0 + r[2] * CM, z1 = z0 + r[3] * CM; top.poly('ceil', [[x0, H, z0], [x1, H, z0], [x1, H, z1], [x0, H, z1]], [0, -1, 0], [[x0, z0], [x1, z0], [x1, z1], [x0, z1]]); }
     for (const u of U) for (const r of u.rooms) if (!r.k && !r.v) for (const q of r.r) { if (q[2] < 90 || q[3] < 90) continue; const nx = Math.max(1, Math.round(q[2] / 260)), nz = Math.max(1, Math.round(q[3] / 260)); for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) { const x = (q[0] + (i + .5) * q[2] / nx) * CM, z = (q[1] + (j + .5) * q[3] / nz) * CM; top.box('lite', x - .28, H - .03, z - .28, x + .28, H - .002, z + .28, W1); } }
     for (const [, , rs] of p.fl) for (const q of rs) if (q[2] > 100 && q[3] > 100) for (let x = q[0] + 90; x < q[0] + q[2] - 40; x += 260) for (let z = q[1] + 70; z < q[1] + q[3] - 40; z += 260) top.box('lite', x * CM - .1, H - .02, z * CM - .1, x * CM + .1, H - .002, z * CM + .1, W1); }
-  return { doors: b.doors, arch: b.g, furn: fur.g, top: top.g, units: U, blocked, ao: aoMap(wm, fm, gw, gh), grid: { gw, gh, G, px, pz } };
+  const ao = aoMap(wm, fm, gw, gh); p.ev.forEach((e, i) => { const d = lifts[i]; if (!d) return; const [a, c] = d.D, f = (a + c) * 100, X = [d.x * 100 + (a ? -a * (d.T + .3) * 100 : -d.hw * 100), d.x * 100 + (a ? 0 : d.hw * 100)], Y = [d.z * 100 + (c ? -c * (d.T + .3) * 100 : -d.hw * 100), d.z * 100 + (c ? 0 : d.hw * 100)]; void f; fill(wm, [Math.min(...X), Math.min(...Y), Math.abs(X[1] - X[0]), Math.abs(Y[1] - Y[0])], 1); }); // 닫힌 문으로는 걸어 들어가지 않는다
+  return { doors: b.doors, arch: b.g, furn: fur.g, top: top.g, units: U, blocked, ao, lifts, grid: { gw, gh, G, px, pz } };
 }
 
 // 벽·가구 밑동이 바닥에 드리우는 음영을 미리 계산
