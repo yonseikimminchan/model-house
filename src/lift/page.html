@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>엘리베이터 모델 3D 전시장</title>
+<meta name="claude:search" content="도면 모델하우스의 단지에 넣은 승강기를 한 대씩 타 보는 3D 전시장. 승강장 버튼으로 부르면 표시등이 켜지고 문이 열리며, 안에서 지하 4층부터 지상 59층까지 층을 골라 이동한다. 호텔 브론즈, 티타늄, 청동 마름모 세 모델. 엘리베이터 시뮬레이션, 승강기 디자인, 도착 차임.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<style>
+/* 호텔 승강기의 청동과 짙은 나무색을 화면 색으로 쓴다. 나머지는 다른 단지와 같은 틀 */
+:root{color-scheme:light;--panel:#fbfbf8;--ink:#1f2522;--sub:#626a64;--line:#dfe2da;--soft:#eff1ea;--acc:#8a5a24;--accink:#fff;--stage:#1a1613}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--panel:#1b2022;--ink:#eef1ec;--sub:#a4ada7;--line:#343b3d;--soft:#272e30;--acc:#dcaa6a;--accink:#241604}}
+:root[data-theme=dark]{color-scheme:dark;--panel:#1b2022;--ink:#eef1ec;--sub:#a4ada7;--line:#343b3d;--soft:#272e30;--acc:#dcaa6a;--accink:#241604}
+*{box-sizing:border-box;min-width:0}html,body{height:100%}
+body{margin:0;overflow:hidden;background:var(--stage);color:var(--ink);font:15px/1.5 "Apple SD Gothic Neo","Pretendard","Noto Sans KR","Malgun Gothic",system-ui,sans-serif;-webkit-text-size-adjust:100%;overscroll-behavior:none;word-break:keep-all}
+button,select{font:inherit;color:inherit}button{cursor:pointer;background:none;border:0;padding:0}[hidden]{display:none!important}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#stage{position:fixed;inset:0 0 0 336px}
+#gl{width:100%;height:100%;display:block;touch-action:none;cursor:grab}#gl:active{cursor:grabbing}
+#load{position:fixed;inset:0;z-index:9;background:var(--panel);display:grid;place-content:center;gap:8px;padding:24px;text-align:center}
+#load h1{margin:0;font-size:30px;line-height:1.15;letter-spacing:-.03em;font-weight:800}#load p{margin:0;color:var(--sub)}
+#bar{width:min(280px,70vw);height:6px;margin:8px auto 0;background:var(--soft);border-radius:3px;overflow:hidden}#bar i{display:block;height:100%;width:4%;background:var(--acc);transition:width .2s}
+#tag{position:absolute;left:18px;top:16px;pointer-events:none;background:var(--panel);border-radius:10px;padding:8px 14px;box-shadow:0 2px 14px rgba(20,28,24,.18);display:flex;gap:8px;align-items:baseline}
+#tag h2{margin:0;font-size:18px;line-height:1.3;letter-spacing:-.02em;font-weight:800;white-space:nowrap}#tag p{margin:0;font-size:15px;font-weight:600;color:var(--sub);white-space:nowrap}
+#stick{position:absolute;left:26px;bottom:26px;width:116px;height:116px;border-radius:50%;background:rgba(251,251,248,.62);touch-action:none;box-shadow:0 1px 10px rgba(20,28,24,.2)}
+#stick i{position:absolute;left:33px;top:33px;width:50px;height:50px;border-radius:50%;background:#1f2522;opacity:.85}
+#wk{position:absolute;right:18px;top:16px;display:flex;gap:8px;z-index:3}#wk button{min-height:44px;padding:0 18px;border-radius:12px;background:var(--panel);font-weight:700;white-space:nowrap;box-shadow:0 2px 14px rgba(20,28,24,.18)}#exit{display:none}
+#hint{position:absolute;left:50%;top:78px;transform:translateX(-50%);background:rgba(31,37,34,.88);color:#fff;font-size:14px;font-weight:600;padding:8px 14px;border-radius:10px;max-width:calc(100% - 32px);text-align:center;pointer-events:none}
+/*@css lift/bronze.css .m-bronze*/
+/*@css lift/titan.css .m-titan*/
+/*@css lift/hotel.css .m-hotel*/
+/* 전시장은 63개 층이라 버튼을 더 여러 줄로 편다. 접으면 층 표시만 남는다 */
+.m-bronze #cop{width:min(470px,calc(100% - 24px));--h:clamp(30px,calc((100dvh - 330px)/9.7),46px)}.m-bronze #cop .bks{grid-template-columns:repeat(4,1fr);gap:12px}.m-bronze #cop .bank,.m-bronze #cop .bank>div{gap:6px}.m-bronze #cop .k{font-size:18px}
+#cop{max-height:calc(100% - 92px)!important}#cop.min>:not(.lcd):not(.scr):not(.led){display:none!important}#cop.min{justify-content:stretch!important;top:auto!important;bottom:26px;transform:none!important;left:auto!important;right:20px!important;width:230px!important;min-width:0!important}
+@media(min-width:761px) and (min-height:521px){#cop:not(.min){top:calc(50% + 32px)!important}:is(.m-hotel,.m-titan) #cop{--g:8px;--k:clamp(34px,calc((100dvh - 388px)/8 - 8px),50px);padding:15px 18px;gap:11px}.m-hotel #cop .lcd{height:124px;grid-template-rows:20px 62px 20px}.m-hotel #cop .wd{grid-template-columns:1fr 1fr}}
+@media(max-width:760px){.m-hotel #cop .wd{grid-template-columns:1fr 1fr}.m-hotel #cop .k.w span{font-size:17px}.m-bronze #cop{width:calc(100% - 24px);--h:clamp(30px,calc((100dvh - 330px)/9.7),42px)}.m-bronze #cop .bks{gap:7px}.m-bronze #cop .bank,.m-bronze #cop .bank>div{gap:5px}.m-bronze #cop .k{font-size:16px;box-shadow:inset 0 0 0 2px #b9b093}#cop.min{left:50%!important;right:auto!important;transform:translateX(-50%)!important;bottom:14px}}
+@media(max-height:520px) and (min-width:600px){#cop{--k:31px!important;--g:5px!important;--h:27px!important;width:min(520px,calc(100% - 24px))!important;max-height:calc(100% - 72px)!important;top:auto!important;bottom:10px;right:12px;transform:none!important;padding:10px!important;gap:8px!important}#cop.min{width:200px!important}
+  .m-bronze #cop .bks{order:-1;grid-template-columns:repeat(13,1fr);gap:5px}.m-bronze #cop .led{order:-2;height:36px}.m-bronze #cop .w,.m-bronze #cop .ft{flex:1 1 28%}.m-bronze #cop .k{font-size:14px;box-shadow:inset 0 0 0 2px #b9b093}#cop .lcd,#cop .scr{height:40px!important}#cop .lcd b,#cop .scr b{font-size:32px!important;line-height:36px!important}.m-hotel #cop .wd{grid-template-columns:1fr 1fr}.m-hotel #cop .k.w{height:32px}#cop .nt{align-self:center}#wk{top:10px}}
+</style>
+<main id="stage" class="m-hotel">
+  <canvas id="gl" tabindex="0" role="application" aria-label="승강기 전시장 3D 화면. 끌면 둘러봅니다."></canvas>
+  <div id="tag" hidden><h2 id="tt"></h2><p id="ts"></p></div>
+  <div id="wk"><button id="fold" hidden aria-pressed="false">버튼판 접기</button><button id="exit">모델 고르기</button></div>
+  <div id="hint" hidden></div>
+  <div id="stick" hidden aria-label="이동 조이스틱"><i></i></div>
+  <div id="call" hidden role="group" aria-label="승강기 부르기"><button data-call="1" aria-label="위로 부르기"><svg viewBox="0 0 24 24"><path d="M4 16L12 8l8 8"/></svg></button><button data-call="-1" aria-label="아래로 부르기"><svg viewBox="0 0 24 24"><path d="M4 8l8 8 8-8"/></svg></button></div>
+  <div id="cop" hidden tabindex="-1" role="group" aria-label="승강기 층 버튼"></div>
+</main>
+<style>
+#side{position:fixed;inset:0 auto 0 0;width:336px;background:var(--panel);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;border-inline-end:1px solid var(--line)}
+#side header{padding:16px 18px 10px}#side h1{margin:0;font-size:19px;line-height:1.25;font-weight:800;letter-spacing:-.025em}#side header p{margin:3px 0 0;font-size:13px;color:var(--sub)}#grab{display:none}
+#side section{padding:14px 18px;border-top:1px solid var(--line)}#side section h3{margin:0 0 8px;font-size:14px;font-weight:700;color:var(--sub)}
+.md{display:grid;gap:9px}.md button{display:grid;grid-template-columns:92px 1fr;gap:13px;align-items:center;padding:7px;border-radius:13px;border:1px solid var(--line);text-align:start;background:var(--panel)}.md img{display:block;width:92px;height:70px;object-fit:cover;border-radius:8px;background:var(--soft)}
+.md b{display:block;font-size:17px;line-height:1.25;letter-spacing:-.02em;font-weight:800}.md small{display:block;margin-top:2px;font-size:13px;line-height:1.35;color:var(--sub)}.md button[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+#info h2{margin:0;font-size:26px;line-height:1.15;letter-spacing:-.03em;font-weight:800}#info>p{margin:5px 0 0;color:var(--sub);font-size:14px}
+#info dl{margin:12px 0 0;display:grid;grid-template-columns:auto 1fr;gap:7px 14px;font-size:14px;line-height:1.5}#info dt{font-weight:700;color:var(--sub);white-space:nowrap}#info dd{margin:0}
+.cta{width:100%;min-height:50px;border-radius:12px;background:var(--acc);color:var(--accink);font-weight:800;font-size:16px;margin-top:14px}.go{display:flex;align-items:center;justify-content:center;min-height:48px;margin-top:8px;border-radius:12px;background:var(--soft);font-weight:700;color:var(--ink);text-decoration:none}
+.fl{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:center;font-weight:700}.fl select{width:100%;min-height:46px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel);font-weight:700;font-size:16px}
+.src p{margin:0 0 8px;font-size:13.5px;line-height:1.55;color:var(--sub)}
+@media(max-width:760px){
+  .fp #side{display:none}.fp #stage{inset:0}body:not(.fp) #stage{inset:0 0 176px 0}body:not(.fp) :is(#stick,#call){display:none!important}#exit{display:block}body:not(.fp) #exit{display:none}
+  #side{inset:auto 0 0 0;width:auto;height:196px;border:0;border-radius:18px 18px 0 0;box-shadow:0 -3px 18px rgba(20,28,24,.2);transition:height .25s;overflow:hidden}#side.open{height:82%;overflow-y:auto}
+  #grab{display:grid;place-content:center;width:100%;height:26px;position:sticky;top:0;background:var(--panel);z-index:2}#grab::before{content:"";width:44px;height:5px;border-radius:3px;background:var(--line)}
+  #side header{padding:0 18px 8px}#side header p{display:none}#side header h1{font-size:16px}#side section{border-top:0;padding-top:4px}
+  #side:not(.open) .md{grid-template-columns:repeat(3,1fr);gap:7px}#side:not(.open) .md button{grid-template-columns:1fr;gap:5px;padding:5px 5px 7px;text-align:center}#side:not(.open) .md img{width:100%;height:58px}#side:not(.open) .md b{font-size:13.5px}#side:not(.open) .md small{display:none}
+  #tag{left:12px;top:12px;padding:7px 11px;gap:6px}#tag h2{font-size:16px}#tag p{font-size:13.5px}#wk{top:12px;right:12px}#wk button{padding:0 14px}#hint{top:70px}#stick{bottom:34px;left:14px}
+}
+@media(max-height:520px) and (max-width:760px){#side{height:120px}body:not(.fp) #stage{bottom:104px}}
+</style>
+<aside id="side">
+  <button id="grab" aria-label="목록 펼치기" aria-expanded="false"></button>
+  <header><h1>엘리베이터 모델</h1><p>지금까지 만든 승강기를 지하 4층부터 지상 59층까지 타 봅니다</p></header>
+  <section style="border-top:0;padding-top:4px"><div class="md" id="models"></div></section>
+  <section id="info"></section>
+  <section><label class="fl"><span>지금 있는 층</span><select id="from"></select></label></section>
+  <section class="src"><h3>만든 근거</h3>
+    <p>문, 표시등, 카 안, 층 버튼의 모양은 실제 승강기를 찍은 영상과 화면을 보고 비슷하게 꾸몄습니다. 치수와 보이지 않는 부분은 추정입니다. 상표와 로고는 넣지 않았고, 제조사나 호텔이 만든 자료가 아닙니다.</p>
+    <p>차임은 영상의 음높이를 재서 새로 만들었습니다. 승강장과 층 이름(로비, 스카이라운지)은 전시장을 위해 지어낸 것입니다.</p>
+  </section>
+</aside>
+<div id="load"><h1>엘리베이터<br>모델 전시장</h1><p id="lp">승강기를 조립하는 중</p><div id="bar"><i></i></div></div>
+<script type="module" src="app.js"></script>
+</body>
+</html>

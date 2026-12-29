@@ -10,9 +10,13 @@ rd=lambda *p:open(os.path.join(*p),encoding='utf-8').read()
 def wr(t,*p): open(os.path.join(*p),'w',encoding='utf-8').write(t)
 NAME,SHORT,URL='도면 모델하우스','모델하우스','https://yonseikimminchan.github.io/model-house/'
 CDN='https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js'
+# 승강기: 모델은 lift/에서 고치고, 설치한 단지에는 빌드할 때 옮긴다. 화면 틀의 /*@css 파일 [감싸는 클래스]*/ 자리에는 src/의 그 CSS가 들어간다
+for a,b in (('titan',('songpa','guryong')),('hotel',('dongjak',))):
+    for c in b: shutil.copyfile(os.path.join(ROOT,'lift',a+'.js'),os.path.join(ROOT,c,'lift.js'))
+def page(c): return re.sub(r'/\*@css (\S+)(?: (\.\S+))?\*/',lambda m:rd(SRC,m[1]) if not m[2] else re.sub(r'(?<![\w-])#(cop|call)\b',r':where('+m[2]+r') #\1',rd(SRC,m[1])),rd(SRC,c,'page.html'))
 LIST=json.load(open(os.path.join(SRC,'list.json'),encoding='utf-8')); E=html.escape
 if A.artifact:
-    c,o=A.artifact; os.makedirs(os.path.join(o,'data'),exist_ok=True); shutil.copy(os.path.join(SRC,c,'page.html'),os.path.join(o,'index.html'))
+    c,o=A.artifact; os.makedirs(os.path.join(o,'data'),exist_ok=True); wr(page(c),o,'index.html')
     for f in sorted(os.listdir(os.path.join(ROOT,c))):
         if f.endswith('.js'): wr(rd(ROOT,c,f).replace('../lib/three.module.min.js',CDN),o,f)
     for f in os.listdir(os.path.join(ROOT,c,'data')): shutil.copy(os.path.join(ROOT,c,'data',f),os.path.join(o,'data',f))
@@ -42,8 +46,8 @@ for a,b in (('@HEAD@',head('',NAME,D,'thumbs/og.jpg','')),('@CSS@',rd(SRC,'web.c
 P={'index.html':w}
 # 단지 화면: 아티팩트용 쪽에 앱에 필요한 것을 넣는다
 for c in LIST:
-    w=rd(SRC,c['id'],'page.html'); m=re.search(r'<meta name="claude:search" content="([^"]*)">',w); assert m
-    d=f"{c['name']} 설계 도면을 치수대로 세운 3D 모형. {c['facts']}. 단지 전체, 동, 층을 오가며 보고 집 안을 걸어 봅니다."
+    w=page(c['id']); m=re.search(r'<meta name="claude:search" content="([^"]*)">',w); assert m
+    d=c.get('desc') or f"{c['name']} 설계 도면을 치수대로 세운 3D 모형. {c['facts']}. 단지 전체, 동, 층을 오가며 보고 집 안을 걸어 봅니다."
     w=one(w,m[0],f'<meta name="description" content="{E(d)}">'); w=one(w,'maximum-scale=1">','maximum-scale=1,viewport-fit=cover">')
     w=one(w,'</head>',head('../',c['name']+' · '+NAME,d,'thumbs/og.jpg',c['id']+'/')+'\n</head>'); w=one(w,'<body>\n','<body>\n'+SB+'\n')
     w=re.sub(r'(<header><h1>.*?</h1>)',r'\1<a class="home" href="../">단지 목록</a>',w,count=1); assert 'class="home"' in w

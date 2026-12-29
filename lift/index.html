@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>엘리베이터 모델 · 도면 모델하우스</title>
+<meta name="description" content="도면 모델하우스의 단지에 넣은 승강기를 한 대씩 타 보는 3D 전시장. 호텔 브론즈, 티타늄, 청동 마름모 모델을 지하 4층부터 지상 59층까지 직접 부르고 탑니다.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<style>
+/* 호텔 승강기의 청동과 짙은 나무색을 화면 색으로 쓴다. 나머지는 다른 단지와 같은 틀 */
+:root{color-scheme:light;--panel:#fbfbf8;--ink:#1f2522;--sub:#626a64;--line:#dfe2da;--soft:#eff1ea;--acc:#8a5a24;--accink:#fff;--stage:#1a1613}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--panel:#1b2022;--ink:#eef1ec;--sub:#a4ada7;--line:#343b3d;--soft:#272e30;--acc:#dcaa6a;--accink:#241604}}
+:root[data-theme=dark]{color-scheme:dark;--panel:#1b2022;--ink:#eef1ec;--sub:#a4ada7;--line:#343b3d;--soft:#272e30;--acc:#dcaa6a;--accink:#241604}
+*{box-sizing:border-box;min-width:0}html,body{height:100%}
+body{margin:0;overflow:hidden;background:var(--stage);color:var(--ink);font:15px/1.5 "Apple SD Gothic Neo","Pretendard","Noto Sans KR","Malgun Gothic",system-ui,sans-serif;-webkit-text-size-adjust:100%;overscroll-behavior:none;word-break:keep-all}
+button,select{font:inherit;color:inherit}button{cursor:pointer;background:none;border:0;padding:0}[hidden]{display:none!important}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<link rel="manifest" href="../app.webmanifest">
+<link rel="icon" href="../icons/192.png"><link rel="apple-touch-icon" href="../icons/180.png">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="모델하우스">
+<meta name="theme-color" content="#fbfbf8" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#1b2022" media="(prefers-color-scheme: dark)">
+<meta property="og:type" content="website"><meta property="og:title" content="엘리베이터 모델 · 도면 모델하우스"><meta property="og:description" content="도면 모델하우스의 단지에 넣은 승강기를 한 대씩 타 보는 3D 전시장. 호텔 브론즈, 티타늄, 청동 마름모 모델을 지하 4층부터 지상 59층까지 직접 부르고 탑니다."><meta property="og:image" content="https://yonseikimminchan.github.io/model-house/thumbs/og.jpg"><meta property="og:url" content="https://yonseikimminchan.github.io/model-house/lift/">
+<script>if(navigator.standalone)document.documentElement.classList.add('ios')</script>
+</head>
+<body>
+<div id="sb" aria-hidden="true"></div>
+<style>
+#stage{position:fixed;inset:0 0 0 336px}
+#gl{width:100%;height:100%;display:block;touch-action:none;cursor:grab}#gl:active{cursor:grabbing}
+#load{position:fixed;inset:0;z-index:9;background:var(--panel);display:grid;place-content:center;gap:8px;padding:24px;text-align:center}
+#load h1{margin:0;font-size:30px;line-height:1.15;letter-spacing:-.03em;font-weight:800}#load p{margin:0;color:var(--sub)}
+#bar{width:min(280px,70vw);height:6px;margin:8px auto 0;background:var(--soft);border-radius:3px;overflow:hidden}#bar i{display:block;height:100%;width:4%;background:var(--acc);transition:width .2s}
+#tag{position:absolute;left:18px;top:16px;pointer-events:none;background:var(--panel);border-radius:10px;padding:8px 14px;box-shadow:0 2px 14px rgba(20,28,24,.18);display:flex;gap:8px;align-items:baseline}
+#tag h2{margin:0;font-size:18px;line-height:1.3;letter-spacing:-.02em;font-weight:800;white-space:nowrap}#tag p{margin:0;font-size:15px;font-weight:600;color:var(--sub);white-space:nowrap}
+#stick{position:absolute;left:26px;bottom:26px;width:116px;height:116px;border-radius:50%;background:rgba(251,251,248,.62);touch-action:none;box-shadow:0 1px 10px rgba(20,28,24,.2)}
+#stick i{position:absolute;left:33px;top:33px;width:50px;height:50px;border-radius:50%;background:#1f2522;opacity:.85}
+#wk{position:absolute;right:18px;top:16px;display:flex;gap:8px;z-index:3}#wk button{min-height:44px;padding:0 18px;border-radius:12px;background:var(--panel);font-weight:700;white-space:nowrap;box-shadow:0 2px 14px rgba(20,28,24,.18)}#exit{display:none}
+#hint{position:absolute;left:50%;top:78px;transform:translateX(-50%);background:rgba(31,37,34,.88);color:#fff;font-size:14px;font-weight:600;padding:8px 14px;border-radius:10px;max-width:calc(100% - 32px);text-align:center;pointer-events:none}
+:where(.m-bronze) #call{position:absolute;right:24px;bottom:26px;display:grid;gap:12px;padding:14px;border-radius:14px;background:linear-gradient(160deg,#26211c,#0f0d0b);box-shadow:0 8px 28px rgba(0,0,0,.42),inset 0 0 0 1px rgba(255,235,200,.14);animation:pop .28s cubic-bezier(.2,.9,.3,1.2)}
+:where(.m-bronze) #call button{width:68px;height:68px;border-radius:10px;display:grid;place-content:center;background:linear-gradient(#3b352d,#28231d);box-shadow:inset 0 0 0 3px #8f8674,0 2px 5px rgba(0,0,0,.5);touch-action:manipulation}
+:where(.m-bronze) #call svg{width:36px;fill:none;stroke:#efe6d4;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round}
+:where(.m-bronze) #call button:active{transform:translateY(1px)}
+:where(.m-bronze) #call .on{box-shadow:inset 0 0 0 4px #ff9f1f,0 0 20px rgba(255,159,31,.75)}
+:where(.m-bronze) #call .on svg{stroke:#ffb14a}
+@keyframes pop{from{opacity:0;transform:scale(.9)}}
+:where(.m-bronze) #cop{--h:clamp(34px,calc((100dvh - 300px)/9.7),46px);position:absolute;right:20px;top:50%;transform:translateY(-50%);width:318px;max-height:calc(100% - 28px);overflow-y:auto;scrollbar-width:none;display:grid;gap:9px;padding:14px;border-radius:18px;color:#f5eeda;background:repeating-linear-gradient(90deg,rgba(255,255,255,.018) 0 1px,transparent 1px 3px),linear-gradient(112deg,#57503a,#2f2b1a 48%,#474129);box-shadow:0 18px 50px rgba(0,0,0,.5),inset 0 0 0 1px rgba(255,240,200,.2);animation:slide .42s cubic-bezier(.2,.8,.2,1)}
+:where(.m-bronze) #cop::-webkit-scrollbar{display:none}
+@keyframes slide{from{opacity:0;translate:36px 0}}
+:where(.m-bronze) #cop .led{display:grid;grid-template-columns:58px 1fr 58px;align-items:center;height:58px;border-radius:10px;background:#0a0907;color:#ff9c22;box-shadow:inset 0 2px 8px #000}
+:where(.m-bronze) #cop .led b{text-align:center;font-size:38px;line-height:1;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+:where(.m-bronze) #cop .led span{font-size:13px;color:#b98a4c;font-weight:600}
+:where(.m-bronze) #cop .led i{justify-self:center;width:0;height:0;border:11px solid transparent;border-top:0;border-bottom:17px solid #ff9c22;opacity:0}
+:where(.m-bronze) #cop .led .up,:where(.m-bronze) #cop .led .dn{opacity:1;animation:up .7s linear infinite}
+:where(.m-bronze) #cop .led .dn{rotate:180deg}
+@keyframes up{0%{translate:0 7px;opacity:0}35%,65%{opacity:1}100%{translate:0 -7px;opacity:0}}
+:where(.m-bronze) #cop .led .dn{animation-direction:reverse}
+:where(.m-bronze) #cop .bks{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:end}
+:where(.m-bronze) #cop .bank{display:grid;grid-template-columns:1fr 1fr;gap:7px;align-items:end}
+:where(.m-bronze) #cop .bank>div{display:grid;gap:7px}
+:where(.m-bronze) #cop .bank>div+div{padding-bottom:calc((var(--h) + 7px)/2)}
+:where(.m-bronze) #cop .k{height:var(--h);border-radius:7px;background:linear-gradient(#3e3924,#2b2716);box-shadow:inset 0 0 0 3px #b9b093,0 1px 3px rgba(0,0,0,.55);font:700 20px/1 Georgia,"Times New Roman",serif;color:#f5eeda;touch-action:manipulation;transition:box-shadow .15s,color .15s}
+:where(.m-bronze) #cop .k:active{transform:translateY(1px)}
+:where(.m-bronze) #cop .w{display:grid;grid-template-columns:44px 1fr;align-items:center;text-align:start;padding:0 12px 0 8px}
+:where(.m-bronze) #cop .w b{text-align:center}
+:where(.m-bronze) #cop .w span{font:600 13px/1.2 "Apple SD Gothic Neo","Pretendard","Noto Sans KR",system-ui,sans-serif;color:#d9d0b4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+:where(.m-bronze) #cop [aria-current]{color:#8d8566;box-shadow:inset 0 0 0 2px #6d664c}
+:where(.m-bronze) #cop .on{color:#fff2c2;box-shadow:inset 0 0 0 4px #ffc21f,0 0 18px rgba(255,190,40,.8)}
+:where(.m-bronze) #cop.go .k:not(.on),:where(.m-bronze) #cop.go .ft{opacity:.5;pointer-events:none}
+:where(.m-bronze) #cop:focus{outline:none}
+:where(.m-bronze) #cop :focus-visible{outline-color:#ffc21f}
+:where(.m-bronze) #cop .ft button{width:100%;height:44px;border-radius:9px;display:flex;align-items:center;justify-content:center;gap:9px;font-weight:700;font-size:15px;color:#efe7cf;background:rgba(0,0,0,.28)}
+:where(.m-bronze) #cop .ft svg{width:30px;fill:#efe7cf;stroke:#efe7cf;stroke-width:1.6}
+@media(max-width:760px){
+  :where(.m-bronze) #call{right:14px;bottom:34px;padding:11px;gap:10px}
+  :where(.m-bronze) #call button{width:62px;height:62px}
+  :where(.m-bronze) #cop{--h:clamp(34px,calc((100dvh - 330px)/9.7),46px);right:auto;left:50%;top:auto;bottom:14px;transform:translateX(-50%);width:min(330px,calc(100% - 24px))}
+  :where(.m-bronze) #cop.low{justify-content:stretch}
+  :where(.m-bronze) #cop.low>:not(.led){display:none}
+  @keyframes slide{from{opacity:0;translate:0 40px}}
+}
+@media(max-height:520px) and (min-width:600px){
+  :where(.m-bronze) #cop{--h:32px;display:flex;flex-wrap:wrap;gap:8px;padding:10px;width:min(560px,calc(100% - 24px));right:12px}
+  :where(.m-bronze) #cop .led{flex:1 0 100%;height:40px}
+  :where(.m-bronze) #cop .led b{font-size:27px}
+  :where(.m-bronze) #cop .bks{flex:1 0 100%;grid-template-columns:repeat(8,1fr);gap:7px}
+  :where(.m-bronze) #cop .bank,:where(.m-bronze) #cop .bank>div{display:contents}
+  :where(.m-bronze) #cop .k{font-size:18px}
+  :where(.m-bronze) #cop .w,:where(.m-bronze) #cop .ft{flex:1 1 40%}
+  :where(.m-bronze) #cop .ft button{height:var(--h)}
+  :where(.m-bronze) #call{bottom:16px}
+  :where(.m-bronze) #call button{width:56px;height:56px}
+}
+
+@font-face{font-family:"MH Lift Key";src:url(data/lift_key.woff2) format("woff2");font-display:block}
+@font-face{font-family:"MH Lift Led";src:url(data/lift_led.woff2) format("woff2");font-display:block}
+:where(.m-titan) #call,:where(.m-titan) #cop{background:repeating-linear-gradient(90deg,rgba(255,245,235,.014) 0 1px,transparent 1px 3px),linear-gradient(118deg,#25201d,#0f0d0c 46%,#1b1714);box-shadow:0 16px 46px rgba(0,0,0,.5),inset 0 0 0 1px rgba(226,216,204,.17)}
+:where(.m-titan) #call button,:where(.m-titan) #cop .k{border-radius:13%/13%;color:#efece3;background:linear-gradient(142deg,#8b8175,#6a6259 48%,#545048);box-shadow:inset 0 0 0 3px #c9cecc,inset 0 5px 0 0 #dfe4e2,inset 0 0 0 4px rgba(20,16,14,.5),0 2px 5px rgba(0,0,0,.6);touch-action:manipulation;transition:box-shadow .16s}
+:where(.m-titan) #call button:active,:where(.m-titan) #cop .k:active{transform:translateY(1px)}
+:where(.m-titan) #call .on,:where(.m-titan) #cop .on{box-shadow:inset 0 0 0 4px #f4feff,inset 0 0 9px 4px rgba(150,240,255,.75),0 0 18px 2px rgba(130,232,255,.75)}
+:where(.m-titan) #call{position:absolute;right:24px;bottom:26px;display:grid;gap:14px;padding:15px;border-radius:14px;animation:pop .28s cubic-bezier(.2,.9,.3,1.2)}
+:where(.m-titan) #call button{width:66px;height:66px;display:grid;place-content:center}
+:where(.m-titan) #call svg{width:36px;fill:none;stroke:#efece3;stroke-width:3.2}
+@keyframes pop{from{opacity:0;transform:scale(.9)}}
+:where(.m-titan) #cop{--k:50px;--g:9px;position:absolute;right:20px;top:50%;transform:translateY(-50%);width:calc(var(--k)*var(--c,6) + var(--g)*(var(--c,6) - 1) + 36px);min-width:236px;max-height:calc(100% - 28px);overflow-y:auto;scrollbar-width:none;display:grid;gap:14px;padding:18px;border-radius:14px;color:#efece3;animation:slide .42s cubic-bezier(.2,.8,.2,1)}
+:where(.m-titan) #cop::-webkit-scrollbar{display:none}
+@keyframes slide{from{opacity:0;translate:36px 0}}
+:where(.m-titan) #cop .scr{position:relative;height:124px;border-radius:4px;display:grid;justify-items:center;align-content:center;background:linear-gradient(98deg,transparent 80%,rgba(214,206,196,.2) 80.5%,rgba(214,206,196,.07)),radial-gradient(circle at 2px 2px,rgba(214,184,140,.13) 1px,transparent 1.5px) 0 0/7px 7px,linear-gradient(160deg,#3a3430,#171412 60%,#0c0a09);box-shadow:inset 0 2px 10px #000}
+:where(.m-titan) #cop .scr b{font:400 74px/.8 "MH Lift Led",sans-serif;color:#d6f1ff;text-shadow:0 0 12px rgba(120,205,255,.75)}
+:where(.m-titan) #cop .scr i{display:block;height:24px;opacity:0}
+:where(.m-titan) #cop .scr i svg{width:72px;fill:none;stroke:#d6f1ff;stroke-width:6;filter:drop-shadow(0 0 5px rgba(120,205,255,.8))}
+:where(.m-titan) #cop .scr .up,:where(.m-titan) #cop .scr .dn{opacity:1;animation:up 1s ease-in-out infinite}
+:where(.m-titan) #cop .scr .dn svg{rotate:180deg}
+@keyframes up{0%,100%{opacity:1}50%{opacity:.35}}
+:where(.m-titan) #cop .scr em{position:absolute;left:12px;bottom:9px;font:500 24px/1 Helvetica,Arial,sans-serif;color:#5fb0ff}
+:where(.m-titan) #cop .scr span{position:absolute;right:12px;bottom:11px;font-size:13px;font-weight:600;color:#a89f94}
+:where(.m-titan) #cop .ks{display:flex;flex-wrap:wrap-reverse;gap:var(--g)}
+:where(.m-titan) #cop .k{width:var(--k);height:var(--k);display:grid;justify-items:center;align-content:center;padding:0}
+:where(.m-titan) #cop .k b{font:400 calc(var(--k)*.47)/.86 "MH Lift Key",sans-serif}
+:where(.m-titan) #cop .k i{font:400 calc(var(--k)*.29)/.8 "MH Lift Key";letter-spacing:.01em;color:#d9d5ca}
+:where(.m-titan) #cop [aria-current]{filter:brightness(.62)}
+:where(.m-titan) #cop.go .k:not(.on),:where(.m-titan) #cop.go .ft{opacity:.55;pointer-events:none}
+:where(.m-titan) #cop:focus{outline:none}
+:where(.m-titan) #cop :focus-visible,:where(.m-titan) #call :focus-visible{outline-color:#8fe9ff}
+:where(.m-titan) #cop .nt{margin:0;font-size:13px;line-height:1.45;color:#b5ab9f}
+:where(.m-titan) #cop .ft{display:flex;align-items:center;gap:12px;font-size:15px;font-weight:700;color:#d9d2c6}
+:where(.m-titan) #cop .ft .k{width:calc(var(--k)*1.16);height:calc(var(--k)*.96)}
+:where(.m-titan) #cop .ft svg{width:28px;fill:none;stroke:#efece3;stroke-width:2.8}
+@media(max-width:760px){
+  :where(.m-titan) #call{right:14px;bottom:34px;padding:12px;gap:11px}
+  :where(.m-titan) #call button{width:60px;height:60px}
+  :where(.m-titan) #cop{--g:8px;--k:min(50px,calc((100vw - 24px - 32px - var(--g)*(var(--c,6) - 1))/var(--c,6)));right:auto;left:50%;top:auto;bottom:14px;transform:translateX(-50%);padding:16px;gap:12px}
+  :where(.m-titan) #cop .scr{height:104px}
+  :where(.m-titan) #cop .scr b{font-size:62px}
+  :where(.m-titan) #cop.low{justify-content:stretch}
+  :where(.m-titan) #cop.low>:not(.scr){display:none}
+  @keyframes slide{from{opacity:0;translate:0 40px}}
+}
+@media(max-height:520px) and (min-width:600px){
+  :where(.m-titan) #cop{--k:42px;--g:7px;width:min(478px,calc(100% - 24px));right:12px;padding:12px;gap:9px}
+  :where(.m-titan) #cop .scr{height:62px;grid-auto-flow:column;gap:14px;justify-content:center;align-items:center}
+  :where(.m-titan) #cop .scr b{font-size:42px}
+  :where(.m-titan) #cop .scr i{height:auto}
+  :where(.m-titan) #cop .scr i svg{width:50px}
+  :where(.m-titan) #cop .scr i:not(.up):not(.dn){display:none}
+  :where(.m-titan) #cop{grid-template-columns:1fr auto;align-items:center}
+  :where(.m-titan) #cop .scr,:where(.m-titan) #cop .ks{grid-column:1/-1}
+  :where(.m-titan) #cop .ft{grid-column:2}
+  :where(.m-titan) #call{bottom:16px;gap:9px}
+  :where(.m-titan) #call button{width:54px;height:54px}
+}
+
+/* 호텔형 승강기: 위가 금빛으로 밝은 청동판, 투명한 모서리를 두른 검은 유리 버튼(누르면 호박색), 푸른 화면, 옛 활자 숫자 */
+@font-face{font-family:"MH Lift Num";src:url(data/lift_num.woff2) format("woff2");font-display:block}
+@font-face{font-family:"MH Lift It";font-style:italic;src:url(data/lift_it.woff2) format("woff2");font-display:block}
+:where(.m-hotel) #call{position:absolute;right:24px;bottom:26px;display:grid;gap:13px;padding:15px;border-radius:12px;background:repeating-linear-gradient(0deg,rgba(255,240,214,.022) 0 1px,transparent 1px 3px),linear-gradient(165deg,#7d6549,#4d3f31 50%,#382e25);box-shadow:0 14px 40px rgba(0,0,0,.46),inset 0 0 0 1px rgba(255,232,190,.24);animation:pop .28s cubic-bezier(.2,.9,.3,1.2)}
+:where(.m-hotel) #call button,:where(.m-hotel) #cop .k{border:5px solid transparent;border-radius:7px;color:#f8f1e0;background:linear-gradient(150deg,rgba(255,240,214,.16),transparent 46%) padding-box,linear-gradient(140deg,#5d5243,#3b332a 52%,#2b251e) padding-box,linear-gradient(140deg,#f6ecd9,#a99a80 34%,#d8cbb1 62%,#8a7a61) border-box;box-shadow:0 2px 6px rgba(0,0,0,.55);touch-action:manipulation;transition:box-shadow .16s}
+:where(.m-hotel) #call button{width:66px;height:66px;display:grid;place-content:center;padding:0}:where(.m-hotel) #call svg{width:32px;fill:none;stroke:#fbf6ea;stroke-width:3.6;stroke-linejoin:miter}
+:where(.m-hotel) #call button:active,:where(.m-hotel) #cop .k:active{transform:translateY(1px)}
+:where(.m-hotel) #call .on,:where(.m-hotel) #cop .on{background:linear-gradient(150deg,rgba(255,220,120,.3),transparent 60%) padding-box,linear-gradient(140deg,#6b5427,#4b3b1c) padding-box,linear-gradient(140deg,#ffe15a,#ffbe14 50%,#ff9d0a) border-box;box-shadow:0 0 20px 2px rgba(255,190,40,.8)}
+@keyframes pop{from{opacity:0;transform:scale(.9)}}
+:where(.m-hotel) #cop{--k:50px;--g:9px;position:absolute;right:20px;top:50%;transform:translateY(-50%);width:calc(var(--k)*var(--c,5) + var(--g)*(var(--c,5) - 1) + 36px);min-width:272px;max-height:calc(100% - 28px);overflow-y:auto;scrollbar-width:none;display:grid;gap:13px;padding:18px;border-radius:12px;color:#f8f1e0;background:repeating-linear-gradient(90deg,rgba(255,244,220,.02) 0 1px,transparent 1px 3px),linear-gradient(96deg,rgba(255,226,160,.14),transparent 30%,transparent 66%,rgba(0,0,0,.26)),linear-gradient(180deg,#cf9148,#a87a40 13%,#6f5735 34%,#463a25 66%,#4d4028);box-shadow:0 18px 50px rgba(0,0,0,.52),inset 0 0 0 1px rgba(255,236,196,.3);animation:slide .42s cubic-bezier(.2,.8,.2,1)}:where(.m-hotel) #cop::-webkit-scrollbar{display:none}@keyframes slide{from{opacity:0;translate:36px 0}}
+:where(.m-hotel) #cop .lcd{position:relative;height:148px;border-radius:3px;display:grid;justify-items:center;align-content:center;grid-template-rows:26px 70px 26px;gap:2px;overflow:hidden;background:linear-gradient(118deg,transparent 22%,rgba(255,255,255,.34) 22.4%,rgba(255,255,255,.2) 44%,transparent 44.4%,transparent 60%,rgba(220,232,255,.26) 60.4%,rgba(220,232,255,.12) 84%,transparent 84.4%),linear-gradient(200deg,#7c9df4,#4168da 52%,#2c51bf);box-shadow:0 0 0 3px #1c1712,0 0 26px rgba(96,140,255,.4)}
+:where(.m-hotel) #cop .lcd b{grid-row:2;font:400 74px/68px "MH Lift Num",serif;color:#fff;text-shadow:0 2px 12px rgba(20,40,120,.5)}:where(.m-hotel) #cop .lcd i{grid-column:1;width:48px;height:20px;opacity:0}:where(.m-hotel) #cop .lcd i.up,:where(.m-hotel) #cop .lcd i.dn{opacity:1;animation:up 1s ease-in-out infinite}:where(.m-hotel) #cop .lcd i.up{grid-row:1;align-self:end}:where(.m-hotel) #cop .lcd i.dn{grid-row:3;align-self:start}:where(.m-hotel) #cop .lcd .dn svg{rotate:180deg}:where(.m-hotel) #cop .lcd svg{display:block;width:48px;height:18px;fill:none;stroke:#fff;stroke-width:4.6}@keyframes up{0%,100%{opacity:1}50%{opacity:.35}}
+:where(.m-hotel) #cop .lcd em{position:absolute;left:13px;bottom:9px;font:400 27px/1 "MH Lift Num",serif;color:#e6eeff}:where(.m-hotel) #cop .lcd span{position:absolute;right:12px;bottom:10px;font-size:13px;font-weight:600;color:#dfe8ff}
+:where(.m-hotel) #cop .ks{display:flex;flex-wrap:wrap-reverse;gap:var(--g)}:where(.m-hotel) #cop .k{width:var(--k);height:var(--k);display:grid;justify-items:center;align-content:center;padding:0}:where(.m-hotel) #cop .k b{font:400 calc(var(--k)*.45)/.86 "MH Lift Num",serif}:where(.m-hotel) #cop .k i{font:400 calc(var(--k)*.27)/.72 "MH Lift Num";color:#d9c492}
+:where(.m-hotel) #cop .wd{display:grid;gap:9px}:where(.m-hotel) #cop .k.w{width:100%;height:calc(var(--k)*.98);grid-template-columns:calc(var(--k)*.92) 1fr;justify-items:start;align-items:center;padding:0 12px 0 10px;text-align:start}:where(.m-hotel) #cop .k.w b{font-size:calc(var(--k)*.5)}:where(.m-hotel) #cop .k.w span{font:italic 400 20px/1.1 "MH Lift It",serif;white-space:nowrap}
+:where(.m-hotel) #cop [aria-current]{filter:brightness(.66)}:where(.m-hotel) #cop.go .k:not(.on),:where(.m-hotel) #cop.go .ft{opacity:.6;pointer-events:none}:where(.m-hotel) #cop:focus{outline:none}:where(.m-hotel) #cop :focus-visible,:where(.m-hotel) #call :focus-visible{outline-color:#ffd66b}
+:where(.m-hotel) #cop .ft{display:flex;align-items:center;gap:12px;font-size:15px;font-weight:700;color:#f3e8cf}:where(.m-hotel) #cop .ft .k svg{width:28px;fill:none;stroke:#f8f1e0;stroke-width:2.8}
+@media(max-width:760px){
+  :where(.m-hotel) #call{right:14px;bottom:34px;padding:12px;gap:11px}:where(.m-hotel) #call button{width:61px;height:61px}
+  :where(.m-hotel) #cop{--g:7px;--k:min(50px,calc((100vw - 24px - 30px - var(--g)*(var(--c,5) - 1))/var(--c,5)));right:auto;left:50%;top:auto;bottom:14px;transform:translateX(-50%);padding:15px;gap:11px}
+  :where(.m-hotel) #cop .lcd{height:112px;grid-template-rows:19px 56px 19px}:where(.m-hotel) #cop .lcd b{font-size:58px;line-height:56px}:where(.m-hotel) #cop .lcd svg{width:38px;height:15px}:where(.m-hotel) #cop .lcd i{width:38px;height:15px}
+  :where(.m-hotel) #cop.low{justify-content:stretch}:where(.m-hotel) #cop.low>:not(.lcd){display:none}
+  @keyframes slide{from{opacity:0;translate:0 40px}}
+}
+@media(max-height:520px) and (min-width:600px){ /* 휴대폰 가로: 층 버튼을 옆으로 펼친다 */
+  :where(.m-hotel) #cop{--k:42px;--g:7px;width:min(478px,calc(100% - 24px));right:12px;padding:11px;gap:8px;grid-template-columns:1fr auto;align-items:center}:where(.m-hotel) #cop .lcd,:where(.m-hotel) #cop .ks{grid-column:1/-1}:where(.m-hotel) #cop .lcd{height:52px;grid-template-rows:none;grid-auto-flow:column;gap:16px;justify-content:center;align-items:center}:where(.m-hotel) #cop .lcd b{grid-row:1;grid-column:2;font-size:40px;line-height:46px}:where(.m-hotel) #cop .lcd i,:where(.m-hotel) #cop .lcd i.up,:where(.m-hotel) #cop .lcd i.dn{grid-row:1;align-self:center}:where(.m-hotel) #cop .lcd i.up{grid-column:1}:where(.m-hotel) #cop .lcd i.dn{grid-column:3}:where(.m-hotel) #cop .lcd i:not(.up):not(.dn){display:none}
+  :where(.m-hotel) #cop .wd{grid-template-columns:repeat(auto-fit,minmax(128px,1fr));gap:7px}:where(.m-hotel) #cop .k.w{height:38px;grid-template-columns:34px 1fr;padding:0 6px}:where(.m-hotel) #cop .k.w b{font-size:20px}:where(.m-hotel) #cop .k.w span{font-size:16px}:where(.m-hotel) #call{bottom:16px;gap:9px}:where(.m-hotel) #call button{width:54px;height:54px}
+}
+
+/* 전시장은 63개 층이라 버튼을 더 여러 줄로 편다. 접으면 층 표시만 남는다 */
+.m-bronze #cop{width:min(470px,calc(100% - 24px));--h:clamp(30px,calc((100dvh - 330px)/9.7),46px)}.m-bronze #cop .bks{grid-template-columns:repeat(4,1fr);gap:12px}.m-bronze #cop .bank,.m-bronze #cop .bank>div{gap:6px}.m-bronze #cop .k{font-size:18px}
+#cop{max-height:calc(100% - 92px)!important}#cop.min>:not(.lcd):not(.scr):not(.led){display:none!important}#cop.min{justify-content:stretch!important;top:auto!important;bottom:26px;transform:none!important;left:auto!important;right:20px!important;width:230px!important;min-width:0!important}
+@media(min-width:761px) and (min-height:521px){#cop:not(.min){top:calc(50% + 32px)!important}:is(.m-hotel,.m-titan) #cop{--g:8px;--k:clamp(34px,calc((100dvh - 388px)/8 - 8px),50px);padding:15px 18px;gap:11px}.m-hotel #cop .lcd{height:124px;grid-template-rows:20px 62px 20px}.m-hotel #cop .wd{grid-template-columns:1fr 1fr}}
+@media(max-width:760px){.m-hotel #cop .wd{grid-template-columns:1fr 1fr}.m-hotel #cop .k.w span{font-size:17px}.m-bronze #cop{width:calc(100% - 24px);--h:clamp(30px,calc((100dvh - 330px)/9.7),42px)}.m-bronze #cop .bks{gap:7px}.m-bronze #cop .bank,.m-bronze #cop .bank>div{gap:5px}.m-bronze #cop .k{font-size:16px;box-shadow:inset 0 0 0 2px #b9b093}#cop.min{left:50%!important;right:auto!important;transform:translateX(-50%)!important;bottom:14px}}
+@media(max-height:520px) and (min-width:600px){#cop{--k:31px!important;--g:5px!important;--h:27px!important;width:min(520px,calc(100% - 24px))!important;max-height:calc(100% - 72px)!important;top:auto!important;bottom:10px;right:12px;transform:none!important;padding:10px!important;gap:8px!important}#cop.min{width:200px!important}
+  .m-bronze #cop .bks{order:-1;grid-template-columns:repeat(13,1fr);gap:5px}.m-bronze #cop .led{order:-2;height:36px}.m-bronze #cop .w,.m-bronze #cop .ft{flex:1 1 28%}.m-bronze #cop .k{font-size:14px;box-shadow:inset 0 0 0 2px #b9b093}#cop .lcd,#cop .scr{height:40px!important}#cop .lcd b,#cop .scr b{font-size:32px!important;line-height:36px!important}.m-hotel #cop .wd{grid-template-columns:1fr 1fr}.m-hotel #cop .k.w{height:32px}#cop .nt{align-self:center}#wk{top:10px}}
+</style>
+<main id="stage" class="m-hotel">
+  <canvas id="gl" tabindex="0" role="application" aria-label="승강기 전시장 3D 화면. 끌면 둘러봅니다."></canvas>
+  <div id="tag" hidden><h2 id="tt"></h2><p id="ts"></p></div>
+  <div id="wk"><button id="fold" hidden aria-pressed="false">버튼판 접기</button><button id="exit">모델 고르기</button></div>
+  <div id="hint" hidden></div>
+  <div id="stick" hidden aria-label="이동 조이스틱"><i></i></div>
+  <div id="call" hidden role="group" aria-label="승강기 부르기"><button data-call="1" aria-label="위로 부르기"><svg viewBox="0 0 24 24"><path d="M4 16L12 8l8 8"/></svg></button><button data-call="-1" aria-label="아래로 부르기"><svg viewBox="0 0 24 24"><path d="M4 8l8 8 8-8"/></svg></button></div>
+  <div id="cop" hidden tabindex="-1" role="group" aria-label="승강기 층 버튼"></div>
+</main>
+<style>
+#side{position:fixed;inset:0 auto 0 0;width:336px;background:var(--panel);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;border-inline-end:1px solid var(--line)}
+#side header{padding:16px 18px 10px}#side h1{margin:0;font-size:19px;line-height:1.25;font-weight:800;letter-spacing:-.025em}#side header p{margin:3px 0 0;font-size:13px;color:var(--sub)}#grab{display:none}
+#side section{padding:14px 18px;border-top:1px solid var(--line)}#side section h3{margin:0 0 8px;font-size:14px;font-weight:700;color:var(--sub)}
+.md{display:grid;gap:9px}.md button{display:grid;grid-template-columns:92px 1fr;gap:13px;align-items:center;padding:7px;border-radius:13px;border:1px solid var(--line);text-align:start;background:var(--panel)}.md img{display:block;width:92px;height:70px;object-fit:cover;border-radius:8px;background:var(--soft)}
+.md b{display:block;font-size:17px;line-height:1.25;letter-spacing:-.02em;font-weight:800}.md small{display:block;margin-top:2px;font-size:13px;line-height:1.35;color:var(--sub)}.md button[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+#info h2{margin:0;font-size:26px;line-height:1.15;letter-spacing:-.03em;font-weight:800}#info>p{margin:5px 0 0;color:var(--sub);font-size:14px}
+#info dl{margin:12px 0 0;display:grid;grid-template-columns:auto 1fr;gap:7px 14px;font-size:14px;line-height:1.5}#info dt{font-weight:700;color:var(--sub);white-space:nowrap}#info dd{margin:0}
+.cta{width:100%;min-height:50px;border-radius:12px;background:var(--acc);color:var(--accink);font-weight:800;font-size:16px;margin-top:14px}.go{display:flex;align-items:center;justify-content:center;min-height:48px;margin-top:8px;border-radius:12px;background:var(--soft);font-weight:700;color:var(--ink);text-decoration:none}
+.fl{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:center;font-weight:700}.fl select{width:100%;min-height:46px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel);font-weight:700;font-size:16px}
+.src p{margin:0 0 8px;font-size:13.5px;line-height:1.55;color:var(--sub)}
+@media(max-width:760px){
+  .fp #side{display:none}.fp #stage{inset:0}body:not(.fp) #stage{inset:0 0 176px 0}body:not(.fp) :is(#stick,#call){display:none!important}#exit{display:block}body:not(.fp) #exit{display:none}
+  #side{inset:auto 0 0 0;width:auto;height:196px;border:0;border-radius:18px 18px 0 0;box-shadow:0 -3px 18px rgba(20,28,24,.2);transition:height .25s;overflow:hidden}#side.open{height:82%;overflow-y:auto}
+  #grab{display:grid;place-content:center;width:100%;height:26px;position:sticky;top:0;background:var(--panel);z-index:2}#grab::before{content:"";width:44px;height:5px;border-radius:3px;background:var(--line)}
+  #side header{padding:0 18px 8px}#side header p{display:none}#side header h1{font-size:16px}#side section{border-top:0;padding-top:4px}
+  #side:not(.open) .md{grid-template-columns:repeat(3,1fr);gap:7px}#side:not(.open) .md button{grid-template-columns:1fr;gap:5px;padding:5px 5px 7px;text-align:center}#side:not(.open) .md img{width:100%;height:58px}#side:not(.open) .md b{font-size:13.5px}#side:not(.open) .md small{display:none}
+  #tag{left:12px;top:12px;padding:7px 11px;gap:6px}#tag h2{font-size:16px}#tag p{font-size:13.5px}#wk{top:12px;right:12px}#wk button{padding:0 14px}#hint{top:70px}#stick{bottom:34px;left:14px}
+}
+@media(max-height:520px) and (max-width:760px){#side{height:120px}body:not(.fp) #stage{bottom:104px}}
+</style>
+<aside id="side">
+  <button id="grab" aria-label="목록 펼치기" aria-expanded="false"></button>
+  <header><h1>엘리베이터 모델</h1><a class="home" href="../">단지 목록</a><p>지금까지 만든 승강기를 지하 4층부터 지상 59층까지 타 봅니다</p><nav class="cx" aria-label="다른 단지로 이동"><a href="../songpa/">송파 창의혁신</a><a href="../guryong/">구룡마을</a><a href="../dongjak/">동작구수방사</a><a href="../banpo/">반포124</a><a href="../lift/" aria-current="page">엘리베이터 모델</a></nav></header>
+  <section style="border-top:0;padding-top:4px"><div class="md" id="models"></div></section>
+  <section id="info"></section>
+  <section><label class="fl"><span>지금 있는 층</span><select id="from"></select></label></section>
+  <section class="src"><h3>만든 근거</h3>
+    <p>문, 표시등, 카 안, 층 버튼의 모양은 실제 승강기를 찍은 영상과 화면을 보고 비슷하게 꾸몄습니다. 치수와 보이지 않는 부분은 추정입니다. 상표와 로고는 넣지 않았고, 제조사나 호텔이 만든 자료가 아닙니다.</p>
+    <p>차임은 영상의 음높이를 재서 새로 만들었습니다. 승강장과 층 이름(로비, 스카이라운지)은 전시장을 위해 지어낸 것입니다.</p>
+  </section>
+</aside>
+<div id="load"><b class="ap">도면 모델하우스</b><h1>엘리베이터<br>모델 전시장</h1><p id="lp">승강기를 조립하는 중</p><div id="bar"><i></i></div></div>
+<style>
+/* 단지 화면을 앱으로 열 때: 목록으로 돌아가기, 노치와 홈 막대 여백 */
+#side header{display:grid;grid-template-columns:1fr auto;align-items:center;column-gap:10px}#side header p{grid-column:1/-1}
+#side .home{display:flex;align-items:center;min-height:44px;margin:-10px -8px -10px 0;padding:0 8px;font-weight:700;font-size:14px;color:var(--acc);text-decoration:none;white-space:nowrap}
+#gl,#stick{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+:root{--sab:env(safe-area-inset-bottom,0px);--st:0px}
+@media(min-width:761px){#tools{bottom:calc(20px + var(--sab))}#stick,#alt{bottom:calc(26px + var(--sab))}#act{bottom:calc(34px + var(--sab))}#pick{bottom:calc(98px + var(--sab))}#call{bottom:calc(26px + var(--sab))}#side{padding-bottom:var(--sab)}}
+@media(max-width:760px){
+  #side{height:calc(196px + var(--sab))}#side.open{height:82%;padding-bottom:var(--sab)}body:not(.fp) #stage{bottom:calc(176px + var(--sab))}
+  #stick,#alt{bottom:calc(34px + var(--sab))}#act{bottom:calc(166px + var(--sab))}#pick{bottom:calc(226px + var(--sab))}#call{bottom:calc(34px + var(--sab))}#cop{bottom:calc(14px + var(--sab))}
+}
+#sb{display:none}.ios{--st:calc(12px + env(safe-area-inset-top,0px))}.ios #sb{display:block;position:fixed;inset:0 0 auto 0;height:var(--st);background-color:var(--panel);z-index:80;pointer-events:none}
+.ios body #stage{top:var(--st)}@media(min-width:761px){.ios #side{top:var(--st)}}
+#load .ap{font-size:15px;color:var(--acc)}
+#side .cx{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;margin-top:10px;padding:4px;border-radius:12px;background:var(--soft)}
+#side .cx a{display:flex;align-items:center;justify-content:center;min-height:40px;border-radius:9px;color:var(--sub);font-size:14px;font-weight:700;letter-spacing:-.03em;text-decoration:none;white-space:nowrap}#side .cx a[aria-current]{background:var(--panel);color:var(--ink);box-shadow:0 1px 5px rgba(20,28,24,.16)}
+#side .cx a:last-child:nth-child(odd){grid-column:1/-1}
+@media(max-width:760px){#side:not(.open) .cx{display:none}}
+</style>
+<script>window.MH_V="3586129b2c"</script>
+<script src="../web.js" defer></script>
+<script type="module" src="app.js"></script>
+</body>
+</html>

@@ -13,6 +13,7 @@
 | 개포 구룡마을 주상복합(F2) | `guryong/` | 2026년 설계공모 당선안 도면 |
 | 동작구수방사 공공주택 | `dongjak/` | LH 공공분양 팸플릿과 입주자모집공고문, 주변 1km는 지도 자료 © OpenStreetMap contributors(ODbL) |
 | 디에이치 반포124(반포주공1단지 1·2·4주구) | `banpo/` | 재건축 조합의 설명 자료(배치도, 단위세대 평면, 동호배치표, 분양면적표, 커뮤니티 계획), 주변 1km는 지도 자료 © OpenStreetMap contributors(ODbL) |
+| 엘리베이터 모델 | `lift/` | 단지에 넣은 승강기 세 가지를 지하 4층~지상 59층으로 타 보는 전시장. 실제 승강기 영상을 보고 새로 그렸고 상표는 넣지 않았다 |
 
 설계 저작권은 각 설계자에게 있습니다. `dongjak/data/`의 `around.png`와 `site.json` 가운데 주변 땅·건물·다리 자료, `banpo/data/`의 `around.png`·`hmap.png` 전체와 `ground.png`의 단지 바깥, `site.json`의 주변 건물(`X`)은 [OpenStreetMap](https://www.openstreetmap.org/copyright)에서 옮긴 것으로 ODbL을 따릅니다. 도면 원본은 이 저장소에 없습니다. 추정한 부분은 각 단지 화면의 ‘도면 근거’에 적었습니다.
 
@@ -29,7 +30,10 @@
 | 반포124의 커뮤니티 시설 | `banpo/comm.js`(수영장·볼링장·하늘층 등), `banpo/comm2.js`(피트니스·사우나·독서실·다이닝 등), 제목 글꼴 `banpo/data/gowun.woff2`(고운바탕, OFL, `lib/gowun-batang-OFL.txt`) |
 | 오프라인·업데이트·설치 안내 | `web.js`, `sw.js`, `src/web.css`, `src/complex.css` |
 | 아이콘 | `src/icons.py` |
-| 송파·구룡 승강기 숫자 글꼴 | `src/font/lift_font.py`(획으로 그려 `data/lift_*.woff2`를 만든다) |
+| 승강기 모형 | `lift/hotel.js`(동작), `lift/titan.js`(송파·구룡), `lift/bronze.js`(전시장에만). 빌드할 때 `<단지>/lift.js`로 복사되므로 `lift/`에서만 고친다 |
+| 승강기 버튼판 | `src/lift/hotel.css`, `titan.css`, `bronze.css`(전시장은 셋 다, 동작은 `hotel.css`를 빌드할 때 끼워 넣는다) |
+| 승강기 전시장 | `lift/app.js`(타고 내리기), `lift/hall.js`(로비 세 곳), `lift/view.js`, 화면 틀 `src/lift/page.html` |
+| 승강기 숫자 글꼴 | `src/font/lift_font.py`(송파·구룡, 획으로 그린다), `src/font/lift_serif.py`(호텔형, Alegreya에서 옮긴다. OFL, `lib/alegreya-OFL.txt`) |
 
 `index.html`, `<단지>/index.html`, `app.webmanifest`, `files.json`은 자동으로 만들어지므로 직접 고치지 않습니다.
 

@@ -1,3 +1,4 @@
+import { doorway } from './lift.js';
 // 도면 데이터(cm) → 3D 형상. 재질별로 하나의 메시로 묶어 그린다.
 export let H = 2.4;            // 천장고(m)
 const CM = 0.01;
@@ -236,7 +237,7 @@ function opening(b, op, facK, full, walk) {
   else if (k === 'K') { lin(0, 1.05); lin(2.1, H); frame(1.05, 2.1, Math.max(2, Math.round(L / .8)), 1); b.box('stone2', .01, 1.05, 0, L - .01, 1.07, T, STO); }
   else if (k === '~') { lin(0, .28); lin(2.25, H); frame(.28, 2.25, Math.max(2, Math.round(L / 1.05)), 1); b.box('stone2', .01, .28, 0, L - .01, .3, T, STO); }
   else if (k === 'Q') { lin(H - .12, H); frame(0, H - .12, Math.max(2, Math.round(L / 1.55))); }
-  else if (k === 'v' || k === 'Y') { lin(2.12, H); for (const [p, q] of [[0, .05], [L - .05, L]]) b.box('metal', p, 0, 0, q, 2.12, T, hex(0x54453a)); }
+  else if (k === 'v' || k === 'Y') { lin(2.12, H); for (const [p, q] of [[0, .05], [L - .05, L]]) b.box('metal', p, 0, 0, q, 2.12, T, hex(0x6b5437)); }
   else if (k === 'G') { lin(0, .06); lin(2.2, H); frame(.06, 2.2, Math.max(2, Math.round(L / 1)), 1); }
   else if (k === 'L') { lin(0, .1); lin(2.2, H); const z = m; for (let y = .14; y < 2.18; y += .085) b.poly('metal', [[0, y, z - .05], [0, y + .05, z + .05], [L, y + .05, z + .05], [L, y, z - .05]].map(p => [p[0], Math.min(p[1], b.cut), p[2]]), [0, .8, -.5], [[0, 0], [0, 1], [1, 1], [1, 0]], STL); for (const x of [0, L / 2 - .02, L - .04]) b.box('metal', x, .1, z - .055, x + .04, 2.2, z + .055, FRM); }
   else if (k === 'Z') { lin(2.3, H); b.box('metal', 0, 0, m - .04, L, .015, m + .04, FRM); b.box('metal', 0, 2.26, m - .05, L, 2.3, m + .05, FRM); // 접이문: 양 끝으로 접어 연 상태
@@ -341,6 +342,7 @@ export function buildPlate(p, units, o) {
     const x0 = s[0] * CM, z0 = s[1] * CM, x1 = x0 + s[2] * CM, z1 = z0 + s[3] * CM, e = .02; for (const [ya, yb] of [[H, up + 2.45], [-dn - .05, -.02]]) for (const q of [[x0 - e - .03, z0 - e, x0 - e, z1 + e], [x1 + e, z0 - e, x1 + e + .03, z1 + e], [x0 - e, z0 - e - .03, x1 + e, z0 - e], [x0 - e, z1 + e, x1 + e, z1 + e + .03]]) b.box('wall', q[0], ya, q[1], q[2], yb, q[3], W1);
     b.box('ceil', s[0] * CM, up + 2.4, s[1] * CM, (s[0] + s[2]) * CM, up + 2.45, (s[1] + s[3]) * CM, W1); b.noclip--; }
   if (!o.ceiling) for (const s of p.ev) lift(b, s);
+  const rects = [...p.walls, ...(p.ps || [])], lifts = p.ev.map(e => doorway(p, e, (x, y) => rects.some(r => x >= r[0] && x < r[0] + r[2] && y >= r[1] && y < r[1] + r[3])));
   const flat = (k, r, y, col) => { const x0 = r[0] * CM, z0 = r[1] * CM, x1 = x0 + r[2] * CM, z1 = z0 + r[3] * CM; b.poly(k, [[x0, y, z0], [x0, y, z1], [x1, y, z1], [x1, y, z0]], [0, 1, 0], [[x0, z0], [x0, z1], [x1, z1], [x1, z0]], col); };
   for (const [m, , rs] of p.fl) for (const r of rs) flat('f_' + m, r, p.sg ? .018 : 0); for (const k of p.gk || []) flat('f_' + k[5], k.slice(1, 5), 0);
   const U = [];
@@ -364,7 +366,7 @@ export function buildPlate(p, units, o) {
   if (o.ceiling) { for (const r of p.slab) { const x0 = r[0] * CM, z0 = r[1] * CM, x1 = x0 + r[2] * CM, z1 = z0 + r[3] * CM; top.poly('ceil', [[x0, H, z0], [x1, H, z0], [x1, H, z1], [x0, H, z1]], [0, -1, 0], [[x0, z0], [x1, z0], [x1, z1], [x0, z1]]); }
     for (const u of U) for (const r of u.rooms) if (!r.k && !r.v) for (const q of r.r) { if (q[2] < 90 || q[3] < 90) continue; const nx = Math.max(1, Math.round(q[2] / 260)), nz = Math.max(1, Math.round(q[3] / 260)); for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) { const x = (q[0] + (i + .5) * q[2] / nx) * CM, z = (q[1] + (j + .5) * q[3] / nz) * CM; top.box('lite', x - .28, H - .03, z - .28, x + .28, H - .002, z + .28, W1); } }
     for (const [, , rs] of p.fl) for (const q of rs) if (q[2] > 100 && q[3] > 100) for (let x = q[0] + 90; x < q[0] + q[2] - 40; x += 260) for (let z = q[1] + 70; z < q[1] + q[3] - 40; z += 260) top.box('lite', x * CM - .1, H - .02, z * CM - .1, x * CM + .1, H - .002, z * CM + .1, W1); }
-  return { doors: b.doors, arch: b.g, furn: fur.g, top: top.g, units: U, blocked, ao: aoMap(wm, fm, gw, gh), grid: { gw, gh, G, px, pz } };
+  return { doors: b.doors, arch: b.g, furn: fur.g, top: top.g, units: U, blocked, lifts, ao: aoMap(wm, fm, gw, gh), grid: { gw, gh, G, px, pz } };
 }
 
 // 벽·가구 밑동이 바닥에 드리우는 음영을 미리 계산

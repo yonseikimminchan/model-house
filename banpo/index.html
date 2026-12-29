@@ -89,7 +89,7 @@ dialog h2{font:400 21px/1.3 var(--ser);margin:0 0 8px}dialog h3{font-size:14px;m
 <div id="sb" aria-hidden="true"></div>
 <canvas id="gl" aria-label="3D 모형"></canvas>
 <div id="labels"></div>
-<header><h1>디에이치 반포124</h1><a class="home" href="../">단지 목록</a><p>반포주공1단지 1·2·4주구 · 자료로 세운 비공식 모형</p><nav class="cx" aria-label="다른 단지로 이동"><a href="../songpa/">송파 창의혁신</a><a href="../guryong/">구룡마을</a><a href="../dongjak/">동작구수방사</a><a href="../banpo/" aria-current="page">반포124</a></nav></header>
+<header><h1>디에이치 반포124</h1><a class="home" href="../">단지 목록</a><p>반포주공1단지 1·2·4주구 · 자료로 세운 비공식 모형</p><nav class="cx" aria-label="다른 단지로 이동"><a href="../songpa/">송파 창의혁신</a><a href="../guryong/">구룡마을</a><a href="../dongjak/">동작구수방사</a><a href="../banpo/" aria-current="page">반포124</a><a href="../lift/">엘리베이터 모델</a></nav></header>
 <div id="tb"><button id="compass" aria-label="북쪽 보기"><svg id="needle" viewBox="0 0 26 26"><path d="M13 3l4 10h-8z" fill="#b8442f"/><path d="M13 23l4-10h-8z" fill="#8d857a"/></svg></button><button id="info" aria-label="이 모형에 대하여"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="10" cy="10" r="8"/><path d="M10 9v5M10 6v.01"/></svg></button></div>
 <div id="stick" hidden><div id="pad" aria-label="이동"><div id="knob"></div></div><div id="updn"><button id="up" aria-label="위로">↑</button><button id="dn" aria-label="아래로">↓</button></div></div>
 <section id="sheet"><button id="grip"><span id="hd"></span><span id="sub"></span><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7l5 5 5-5"/></svg></button><div id="body"></div></section>
@@ -119,9 +119,10 @@ dialog h2{font:400 21px/1.3 var(--ser);margin:0 0 8px}dialog h3{font-size:14px;m
 #load .ap{font-size:15px;color:var(--acc)}
 #side .cx{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;margin-top:10px;padding:4px;border-radius:12px;background:var(--soft)}
 #side .cx a{display:flex;align-items:center;justify-content:center;min-height:40px;border-radius:9px;color:var(--sub);font-size:14px;font-weight:700;letter-spacing:-.03em;text-decoration:none;white-space:nowrap}#side .cx a[aria-current]{background:var(--panel);color:var(--ink);box-shadow:0 1px 5px rgba(20,28,24,.16)}
+#side .cx a:last-child:nth-child(odd){grid-column:1/-1}
 @media(max-width:760px){#side:not(.open) .cx{display:none}}
 </style>
-<script>window.MH_V="be6f50616d"</script>
+<script>window.MH_V="3586129b2c"</script>
 <script src="../web.js" defer></script>
 <script type="module" src="app.js"></script>
 </body>

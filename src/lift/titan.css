@@ -1,0 +1,57 @@
+@font-face{font-family:"MH Lift Key";src:url(data/lift_key.woff2) format("woff2");font-display:block}
+@font-face{font-family:"MH Lift Led";src:url(data/lift_led.woff2) format("woff2");font-display:block}
+#call,#cop{background:repeating-linear-gradient(90deg,rgba(255,245,235,.014) 0 1px,transparent 1px 3px),linear-gradient(118deg,#25201d,#0f0d0c 46%,#1b1714);box-shadow:0 16px 46px rgba(0,0,0,.5),inset 0 0 0 1px rgba(226,216,204,.17)}
+#call button,#cop .k{border-radius:13%/13%;color:#efece3;background:linear-gradient(142deg,#8b8175,#6a6259 48%,#545048);box-shadow:inset 0 0 0 3px #c9cecc,inset 0 5px 0 0 #dfe4e2,inset 0 0 0 4px rgba(20,16,14,.5),0 2px 5px rgba(0,0,0,.6);touch-action:manipulation;transition:box-shadow .16s}
+#call button:active,#cop .k:active{transform:translateY(1px)}
+#call .on,#cop .on{box-shadow:inset 0 0 0 4px #f4feff,inset 0 0 9px 4px rgba(150,240,255,.75),0 0 18px 2px rgba(130,232,255,.75)}
+#call{position:absolute;right:24px;bottom:26px;display:grid;gap:14px;padding:15px;border-radius:14px;animation:pop .28s cubic-bezier(.2,.9,.3,1.2)}
+#call button{width:66px;height:66px;display:grid;place-content:center}
+#call svg{width:36px;fill:none;stroke:#efece3;stroke-width:3.2}
+@keyframes pop{from{opacity:0;transform:scale(.9)}}
+#cop{--k:50px;--g:9px;position:absolute;right:20px;top:50%;transform:translateY(-50%);width:calc(var(--k)*var(--c,6) + var(--g)*(var(--c,6) - 1) + 36px);min-width:236px;max-height:calc(100% - 28px);overflow-y:auto;scrollbar-width:none;display:grid;gap:14px;padding:18px;border-radius:14px;color:#efece3;animation:slide .42s cubic-bezier(.2,.8,.2,1)}
+#cop::-webkit-scrollbar{display:none}
+@keyframes slide{from{opacity:0;translate:36px 0}}
+#cop .scr{position:relative;height:124px;border-radius:4px;display:grid;justify-items:center;align-content:center;background:linear-gradient(98deg,transparent 80%,rgba(214,206,196,.2) 80.5%,rgba(214,206,196,.07)),radial-gradient(circle at 2px 2px,rgba(214,184,140,.13) 1px,transparent 1.5px) 0 0/7px 7px,linear-gradient(160deg,#3a3430,#171412 60%,#0c0a09);box-shadow:inset 0 2px 10px #000}
+#cop .scr b{font:400 74px/.8 "MH Lift Led",sans-serif;color:#d6f1ff;text-shadow:0 0 12px rgba(120,205,255,.75)}
+#cop .scr i{display:block;height:24px;opacity:0}
+#cop .scr i svg{width:72px;fill:none;stroke:#d6f1ff;stroke-width:6;filter:drop-shadow(0 0 5px rgba(120,205,255,.8))}
+#cop .scr .up,#cop .scr .dn{opacity:1;animation:up 1s ease-in-out infinite}
+#cop .scr .dn svg{rotate:180deg}
+@keyframes up{0%,100%{opacity:1}50%{opacity:.35}}
+#cop .scr em{position:absolute;left:12px;bottom:9px;font:500 24px/1 Helvetica,Arial,sans-serif;color:#5fb0ff}
+#cop .scr span{position:absolute;right:12px;bottom:11px;font-size:13px;font-weight:600;color:#a89f94}
+#cop .ks{display:flex;flex-wrap:wrap-reverse;gap:var(--g)}
+#cop .k{width:var(--k);height:var(--k);display:grid;justify-items:center;align-content:center;padding:0}
+#cop .k b{font:400 calc(var(--k)*.47)/.86 "MH Lift Key",sans-serif}
+#cop .k i{font:400 calc(var(--k)*.29)/.8 "MH Lift Key";letter-spacing:.01em;color:#d9d5ca}
+#cop [aria-current]{filter:brightness(.62)}
+#cop.go .k:not(.on),#cop.go .ft{opacity:.55;pointer-events:none}
+#cop:focus{outline:none}
+#cop :focus-visible,#call :focus-visible{outline-color:#8fe9ff}
+#cop .nt{margin:0;font-size:13px;line-height:1.45;color:#b5ab9f}
+#cop .ft{display:flex;align-items:center;gap:12px;font-size:15px;font-weight:700;color:#d9d2c6}
+#cop .ft .k{width:calc(var(--k)*1.16);height:calc(var(--k)*.96)}
+#cop .ft svg{width:28px;fill:none;stroke:#efece3;stroke-width:2.8}
+@media(max-width:760px){
+  #call{right:14px;bottom:34px;padding:12px;gap:11px}
+  #call button{width:60px;height:60px}
+  #cop{--g:8px;--k:min(50px,calc((100vw - 24px - 32px - var(--g)*(var(--c,6) - 1))/var(--c,6)));right:auto;left:50%;top:auto;bottom:14px;transform:translateX(-50%);padding:16px;gap:12px}
+  #cop .scr{height:104px}
+  #cop .scr b{font-size:62px}
+  #cop.low{justify-content:stretch}
+  #cop.low>:not(.scr){display:none}
+  @keyframes slide{from{opacity:0;translate:0 40px}}
+}
+@media(max-height:520px) and (min-width:600px){
+  #cop{--k:42px;--g:7px;width:min(478px,calc(100% - 24px));right:12px;padding:12px;gap:9px}
+  #cop .scr{height:62px;grid-auto-flow:column;gap:14px;justify-content:center;align-items:center}
+  #cop .scr b{font-size:42px}
+  #cop .scr i{height:auto}
+  #cop .scr i svg{width:50px}
+  #cop .scr i:not(.up):not(.dn){display:none}
+  #cop{grid-template-columns:1fr auto;align-items:center}
+  #cop .scr,#cop .ks{grid-column:1/-1}
+  #cop .ft{grid-column:2}
+  #call{bottom:16px;gap:9px}
+  #call button{width:54px;height:54px}
+}
