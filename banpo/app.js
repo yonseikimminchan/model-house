@@ -99,7 +99,7 @@ function toComm(id, mode) {
   lens(); if (!wl) { cam.far = 1200; cam.updateProjectionMatrix(); } ui(); kick(1);
 }
 // ── 비행 ──
-const tuck = () => { if (innerWidth < 820) document.body.classList.add('fold'); };
+const tuck = () => { if (innerWidth < 820 || innerHeight <= 480) document.body.classList.add('fold'); };
 function toFly() { tuck(); const p = cam.position, d = new V3(); cam.getWorldDirection(d); st.mode = 'fly'; wk.x = p.x; wk.y = clamp(p.y, 2, 400); wk.z = p.z; if (p.y > 170) { const t = cc.t; const e = new V3(p.x - t.x, 0, p.z - t.z).normalize(); wk.x = t.x + e.x * 330; wk.z = t.z + e.z * 330; wk.y = 95; d.set(-e.x, -.18, -e.z).normalize(); } wk.a = Math.atan2(-d.x, -d.z); wk.p = Math.asin(d.y); $('#stick').hidden = false; lens(); ui(); kick(1); }
 function toStroll(x = 15, z = 122, a = .06) { tuck(); if (st.lv !== 'site') toSite(null); st.mode = 'fly'; wk.x = x; wk.y = 1.7; wk.z = z; wk.a = a; wk.p = .04; st.ground = 1; $('#stick').hidden = false; lens(); view.fit(new V3(x, 0, z), 150); ui(); kick(1); }
 

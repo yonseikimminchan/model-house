@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <title>청담 르엘 3D 모형 (비공식)</title>
-<meta name="claude:search" content="청담 르엘 3D 모델하우스 (청담삼익 재건축). 9개 동 1,261세대 단지 외관과 한강·청담대교, 색과 무늬를 바꾸는 옥상 미디어파사드 야간 조명, 동·호·층 배치표와 분양 구분, 59A부터 151, 펜트하우스 172·200(복층)·202·218까지 19개 타입 실내 걷기, 승강기를 불러 타고 지하 4층~지상 35층 오가기, 승강기홀에서 유리문으로 나가는 102·103·107·108동 그린테라스.">
+<meta name="claude:search" content="청담 르엘 3D 모델하우스 (청담삼익 재건축). 9개 동 1,261세대 단지 외관과 한강·청담대교, 색과 무늬를 바꾸는 옥상 미디어파사드 야간 조명, 평형별·동별로 켜고 끄는 세대 불빛, 석재 필로티와 1층·지하 라인별 출입구, 동·호·층 배치표와 분양 구분, 59A부터 151, 펜트하우스 172·200(복층)·202·218까지 19개 타입 실내 걷기, 승강기를 불러 타고 지하 4층~지상 35층 오가기, 승강기홀에서 유리문으로 나가는 102·103·107·108동 그린테라스.">
 <style>
 @font-face{font-family:"Gowun Batang";src:url(data/gowun.woff2) format("woff2");font-display:swap}
 :root{--panel:#fbf9f5;--acc:#8c6a45;--top:max(env(safe-area-inset-top,0px),var(--st,0px));--ink:#26231f;--sub:#6f675d;--line:#26231f1f;--paper:#fbf9f5f2;--brz:#8c6a45;--on:#2f2a25;--safe:env(safe-area-inset-bottom,0px);--ui:"Apple SD Gothic Neo","Pretendard Variable",Pretendard,-apple-system,"Noto Sans KR",sans-serif;--ser:"Gowun Batang","Nanum Myeongjo","Apple Myungjo",serif;color-scheme:light}
@@ -19,11 +19,14 @@ button{cursor:pointer}
 .chip.seg{border-radius:12px}
 #moon svg .sn{display:none}.night #moon svg .sn{display:inline}.night #moon svg .mn{display:none}.night #moon{background:#1c2540;color:#cfe0ff;border-color:#4d6bd0}
 .led{display:flex;flex-direction:column;gap:9px;flex:none;padding-top:9px;border-top:1px solid var(--line)}.led h3{margin:0;font-size:14px;font-weight:600}
+.sws{display:flex;flex-wrap:wrap;gap:8px}.sw{width:34px;height:34px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px var(--line),0 1px 3px #0003;padding:0;flex:none}.sw.on{box-shadow:0 0 0 2.5px var(--on)}
+.lt i{background:#fff0;border:1.5px solid #a79d8f}.lt .s1{background:#ffc94d;border-color:#e2a51c;box-shadow:0 0 6px #ffc94d}.lt .s0{background:#4a453f;border-color:#4a453f}.lt .s2,.lt .s3{background:linear-gradient(90deg,#ffc94d 50%,#4a453f 50%)}.lt.on .s1{border-color:#ffe7ad}
+.pick .chip.go2{border-color:#e2a51c}.tbl .c.unl{filter:brightness(.42) saturate(.6)}.tbl .c.lit{box-shadow:inset 0 0 0 2px #ffd566}
 .cols{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center}.col{display:flex;align-items:center;gap:7px;font-size:13px;color:var(--sub)}
 .col input{width:44px;height:38px;padding:3px;border:1px solid var(--line);border-radius:12px;background:#fff;cursor:pointer}.col input::-webkit-color-swatch-wrapper{padding:0}.col input::-webkit-color-swatch{border:0;border-radius:8px}
 .sls{display:grid;grid-template-columns:1fr 1fr;gap:4px 16px}.sl{display:grid;gap:0;font-size:13px;color:var(--sub)}
 .night .lb.rm{color:#2a2622}
-#mini{position:fixed;right:14px;top:calc(66px + var(--top));border:0;background:#fbf9f5ee;color:#26231f;border-radius:14px;padding:5px 7px 7px;box-shadow:0 2px 14px #0003;z-index:2}#mini canvas{display:block}#minit{display:block;font-size:12px;line-height:1.5;font-weight:600;text-align:start;margin:0 0 3px 2px}
+#mini{position:fixed;right:14px;top:calc(66px + var(--top));background:#fbf9f5ee;color:#26231f;border-radius:14px;box-shadow:0 2px 14px #0003;z-index:2}#mini canvas{display:block}#mbig,#mfold{border:0;background:none;color:inherit;display:block;padding:0}#mbig{margin:0 7px 7px}#mfold{display:flex;align-items:center;gap:6px;width:100%;min-height:36px;padding:0 9px 0 10px;border-radius:14px}#minit{font-size:12px;line-height:1.5;font-weight:600;text-align:start;flex:1;white-space:nowrap}#mfold .mp{display:none;flex:none}#mfold .cv{flex:none;opacity:.7;transition:transform .18s}#mini.min #mbig{display:none}#mini.min .mp{display:block}#mini.min .cv{transform:rotate(180deg)}
 .incar #nav{display:none}@media (max-width:819px){.incar #sheet{display:none}}
 /*@css lift/noir.css*/
 .home{display:none}header .cx{display:none}header.sw{cursor:pointer}header.sw h1::after{content:"";display:inline-block;width:7px;height:7px;margin:0 0 4px 8px;border:solid #6f675d;border-width:0 1.6px 1.6px 0;transform:rotate(45deg)}
@@ -85,8 +88,10 @@ dialog h2{font:400 21px/1.3 var(--ser);margin:0 0 8px}dialog h3{font-size:14px;m
 #load.off{opacity:0;pointer-events:none}
 #load h1{margin:0;font:400 30px/1.2 var(--ser)}#load .ap{font-size:14px;font-weight:600;color:#c7a071!important}#load p{margin:0;font-size:13px;color:#bfb3a1;max-width:30ch}
 #load.bad i{visibility:hidden}#load p{padding:0 28px;word-break:keep-all}#load i{display:block;height:2px;background:#ffffff26;width:200px;margin:auto}#bar{display:block;height:2px;width:4%;background:#c7a071;transition:width .3s}
-@media (min-width:820px){#sheet{left:16px;right:auto;width:392px;bottom:16px;top:84px;max-height:none;height:fit-content;max-height:calc(100vh - 100px)}#nav{left:50%;right:auto;transform:translateX(-50%);width:420px;bottom:16px}body:not(.fold) #stick,body #stick{left:auto;right:28px;bottom:28px;flex-direction:row-reverse}header{left:16px;top:12px}header h1{font-size:21px}.row{flex-wrap:wrap}}
-@media (max-height:480px) and (orientation:landscape){#sheet{left:8px;right:auto;width:330px;top:8px;bottom:8px;max-height:none}#nav{left:auto;right:8px;width:320px}header{left:auto;right:118px}header p{display:none}body:not(.fold) #stick,body #stick{left:auto;right:16px;bottom:70px;flex-direction:row-reverse}}
+@media (min-width:820px){#sheet{left:16px;right:auto;width:392px;bottom:16px;top:84px;max-height:none;height:fit-content;max-height:calc(100vh - 100px)}#nav{left:50%;right:auto;transform:translateX(-50%);width:420px;bottom:16px}body:not(.fold) #stick,body #stick{left:28px;right:28px;bottom:28px;justify-content:space-between}body[data-mode=walk] #sheet,body[data-mode=fly] #sheet{bottom:auto;max-height:calc(100vh - 256px)}body:not([data-mode=walk]):not([data-mode=fly]) #nav{left:max(50%,619px);width:390px}header{left:16px;top:12px}header h1{font-size:21px}.row{flex-wrap:wrap}}
+@media (max-height:480px) and (orientation:landscape){#sheet{left:8px;right:auto;width:330px;top:8px;bottom:8px;max-height:none}#nav{left:auto;right:8px;width:320px;transform:none}header{left:auto;right:168px}header p{display:none}body.fold #sheet{bottom:auto}body[data-mode=walk]:not(.fold) #sheet,body[data-mode=fly]:not(.fold) #sheet{bottom:8px;max-height:none}body #stick{left:18px;right:18px;bottom:14px;justify-content:space-between}body:not(.fold) #stick{left:352px;right:18px;bottom:14px}#updn{margin-bottom:54px}#mini{top:calc(58px + var(--top))}body:has(#mini:not([hidden]):not(.min)) #call{right:156px}}
+@media (max-width:800px) and (max-height:480px) and (orientation:landscape){body:not(.fold) #stick{bottom:72px}body:not(.fold) #updn{margin-bottom:0}}
+@media (max-width:819px) and (min-height:481px){body:not(.fold) #call{bottom:calc(min(39vh,340px) + 80px + var(--safe))}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -95,7 +100,7 @@ dialog h2{font:400 21px/1.3 var(--ser);margin:0 0 8px}dialog h3{font-size:14px;m
 <div id="labels"></div>
 <header><h1>청담 르엘</h1><p>자료로 세운 비공식 모형</p></header>
 <div id="tb"><button id="moon" aria-pressed="false" aria-label="밤으로 보기"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path class="mn" d="M16.5 12.2A7 7 0 0 1 7.8 3.5a7 7 0 1 0 8.7 8.7z"/><g class="sn"><circle cx="10" cy="10" r="3.4"/><path d="M10 2v1.6M10 16.4V18M2 10h1.6M16.4 10H18M4.3 4.3l1.2 1.2M14.5 14.5l1.2 1.2M4.3 15.7l1.2-1.2M14.5 5.5l1.2-1.2"/></g></svg></button><button id="compass" aria-label="북쪽 보기"><svg id="needle" viewBox="0 0 26 26"><path d="M13 3l4 10h-8z" fill="#b8442f"/><path d="M13 23l4-10h-8z" fill="#8d857a"/></svg></button><button id="info" aria-label="이 모형에 대하여"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="10" cy="10" r="8"/><path d="M10 9v5M10 6v.01"/></svg></button></div>
-<button id="mini" hidden aria-expanded="false" aria-label="이 층의 작은 지도. 누르면 커집니다"><span id="minit"></span><canvas></canvas></button>
+<div id="mini" hidden><button id="mfold" aria-expanded="true" aria-controls="mbig" aria-label="작은 지도 접기"><svg class="mp" width="17" height="17" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M2 4.5L6.6 3l4.8 1.6L16 3v10.5L11.4 15l-4.8-1.6L2 15zM6.6 3v10.4M11.4 4.6V15"/></svg><span id="minit"></span><svg class="cv" width="14" height="14" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11.5l5-5 5 5"/></svg></button><button id="mbig" aria-label="작은 지도 크게 보기"><canvas></canvas></button></div>
 <div id="call" hidden role="group" aria-label="승강기 부르기"><button data-call="1" aria-label="위로 부르기"><svg viewBox="0 0 24 24"><path d="M4 16L12 8l8 8"/></svg></button><button data-call="-1" aria-label="아래로 부르기"><svg viewBox="0 0 24 24"><path d="M4 8l8 8 8-8"/></svg></button></div>
 <div id="cop" hidden tabindex="-1" role="group" aria-label="승강기 층 버튼"></div>
 <div id="stick" hidden><div id="pad" aria-label="이동"><div id="knob"></div></div><div id="updn"><button id="up" aria-label="위로">↑</button><button id="dn" aria-label="아래로">↓</button></div></div>
@@ -103,10 +108,10 @@ dialog h2{font:400 21px/1.3 var(--ser);margin:0 0 8px}dialog h3{font-size:14px;m
 <nav id="nav"><button data-l="site">단지</button><button data-l="bldg">동</button><button data-l="floor">층·승강기</button><button data-l="unit">세대</button></nav>
 <div id="toast" role="status"></div>
 <dialog id="about"><h2 tabindex="-1" autofocus>도면 근거</h2>
-<p>첨부된 배치도, 단위세대 평면, 동호배치표, 분양면적표, 조감도와 야경 사진을 보고 만든 개인 모형입니다. 조합이나 시공사의 공식 자료가 아니며, 청약이나 계약의 근거로 쓸 수 없습니다. 상표와 로고는 넣지 않았습니다.</p>
+<p>첨부된 배치도, 단위세대 평면, 동호배치표, 분양면적표, 조감도와 야경·현장 사진을 보고 만든 개인 모형입니다. 조합이나 시공사의 공식 자료가 아니며, 청약이나 계약의 근거로 쓸 수 없습니다. 상표와 로고는 넣지 않았습니다.</p>
 <h3>자료 그대로 옮긴 것</h3><ul><li>9개 동의 자리와 방향, 호 라인별 층수와 평형(1,261세대)</li><li>59A부터 151까지 15개 타입과 펜트하우스 172·200(복층)·202·218의 벽·문·창·방 크기</li><li>102동 35층, 107동 35층, 108동 34·35층의 펜트하우스 자리와 테라스</li><li>옥상 유리 크라운이 보는 쪽. 102동은 한강(북쪽), 108동은 청담대교(동쪽)를 향해 높습니다(야경 사진)</li><li>일반분양 149세대와 임대 144세대의 층·호, 전용·공급·계약면적. 펜트하우스 면적은 앞서 받은 분양면적표와 평면 자료가 0.5㎡ 안팎으로 달라, 평면 자료의 숫자를 적었습니다</li><li>작은도서관-2(102동 34층), 청소년도서관(108동 2층), 경로당-2(108동 34층)의 자리</li><li>그린테라스의 동과 층: 102동 3호·103동 1호·107동 1호 라인은 27·28층, 108동 1호 라인은 26·27층(동호배치표와 야경 사진)</li></ul>
 <h3>아직 평면이 없는 것</h3><ul><li>49(임대). 배치도에서 잰 외곽선에 창과 현관을 어림해 빈 집으로 두었습니다</li><li>동별 기준층의 승강기홀·계단, 작은도서관-2·청소년도서관·경로당-2의 안쪽</li></ul>
-<h3>추정한 것</h3><ul><li>층고 3.05m, 1층 4.8m, 세대 천장고</li><li>97~218형의 가구와 일부 문이 열리는 쪽, 200형 안쪽 계단의 단수, 202형을 놓은 방향, 테라스 난간</li><li>평면 자료의 선택형(벽 옮김·추가 확장)은 넣지 않고 기본형만 옮겼습니다</li><li>승강기홀·계단·승강로의 치수와 대수, 1층 로비, 지하주차장(모식)</li><li>승강기홀에서 그린테라스로 나가는 유리 미닫이문의 자리와 크기(폭 2.9~3.6m), 테라스의 바닥·화단·의자</li><li>외장의 색과 줄눈, 옥상 구조물의 높이(조감도와 야경 사진을 보고 나눔)</li><li>야간 조명의 무늬와 움직임. 색은 야경 사진을 따르고, 무늬는 직접 바꿀 수 있습니다</li><li>주변 건물과 도로, 강 건너 풍경(위치도를 보고 자리만 채운 모식)</li></ul>
+<h3>추정한 것</h3><ul><li>층고 3.05m, 1층 4.8m, 세대 천장고</li><li>97~218형의 가구와 일부 문이 열리는 쪽, 200형 안쪽 계단의 단수, 202형을 놓은 방향, 테라스 난간</li><li>평면 자료의 선택형(벽 옮김·추가 확장)은 넣지 않고 기본형만 옮겼습니다</li><li>승강기홀·계단·승강로의 치수와 대수, 1층 로비, 지하주차장(모식)</li><li>1층 필로티의 기둥 자리와 트인 자리, 아래층 돌 마감이 올라가는 높이. 재질과 모양은 현장 사진을 따랐습니다</li><li>1층과 지하 출입구의 자리와 크기, 동·호 표지, 무인택배함 자리. 승강기홀마다 한 곳씩 두었습니다. 지하는 사진의 격자 조명 천장과 구릿빛 세로 줄을 옮겼습니다</li><li>세대별 야간 불빛(랜덤은 임의, 평형별·동별은 직접 고른 상태)</li><li>승강기홀에서 그린테라스로 나가는 유리 미닫이문의 자리와 크기(폭 2.9~3.6m), 테라스의 바닥·화단·의자</li><li>외장의 색과 줄눈, 옥상 구조물의 높이(조감도와 야경 사진을 보고 나눔)</li><li>야간 조명의 무늬와 움직임. 색은 야경 사진을 따르고, 무늬는 직접 바꿀 수 있습니다</li><li>주변 건물과 도로, 강 건너 풍경(위치도를 보고 자리만 채운 모식)</li></ul>
 <h3>승강기</h3><p>실제 승강기 영상을 보고 새로 그렸습니다. 도착음과 부르고 타는 순서는 이 앱의 다른 단지와 같습니다.</p>
 <h3>세대수에 대하여</h3><p>자료마다 조합원·임대 세대수가 다릅니다(조합 968·임대 144 / 조합 944·임대 168). 이 모형은 동호배치표를 센 수와 맞는 앞의 것을 따랐습니다.</p>
 <p><button class="chip" data-x>닫기</button></p></dialog>
