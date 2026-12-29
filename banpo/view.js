@@ -103,7 +103,7 @@ export class View {
   }
   ensureGround() { if (!this.ground) { const t = new THREE.CanvasTexture(cv(512, 512, (g) => { const q = g.createRadialGradient(256, 256, 60, 256, 256, 256); q.addColorStop(0, '#fff'); q.addColorStop(.55, '#fff'); q.addColorStop(1, '#000'); g.fillStyle = q; g.fillRect(0, 0, 512, 512); })); this.ground = new THREE.Mesh(new THREE.CircleGeometry(1, 64), new THREE.MeshStandardMaterial({ roughness: 1, alphaMap: t, transparent: true })); this.ground.rotation.x = -Math.PI / 2; this.ground.receiveShadow = true; this.ground.renderOrder = -1; this.scene.add(this.ground); } }
   // 문: t=1 열림, 0 닫힘
-  poseDoor(o) { const t = o.t; if (o.d.vis) o.G.visible = (o.d.vis === 'open') === t > .5; else o.G.rotation.y = o.d.a * t * t * (3 - 2 * t); }
+  poseDoor(o) { const t = o.t; if (o.d.vis) o.G.visible = (o.d.vis === 'open') === t > .5; else if (o.d.sl) { const k = t * t * (3 - 2 * t); o.G.position.x = o.d.x + o.d.sl[0] * k; o.G.position.z = o.d.z + o.d.sl[1] * k; } else o.G.rotation.y = o.d.a * t * t * (3 - 2 * t); }
   doorsTo(t) { for (const o of this.doors || []) { o.t = t; o.near = 0; this.poseDoor(o); } this.invalidate(1); }
   doorStep(dt, want) { let mv = false, end = false; for (const o of this.doors || []) { const g = want(o) ? 1 : 0; if (o.t === g) continue; mv = true; o.t = g > o.t ? Math.min(g, o.t + dt * 2.8) : Math.max(g, o.t - dt * 2.8); end ||= o.t === g; this.poseDoor(o); } if (mv) this.invalidate(end); return mv; }
   clear() { for (const o of [...this.root.children]) { if (o === this.pick) continue; o.traverse(x => x.geometry?.dispose()); this.root.remove(o); } }
