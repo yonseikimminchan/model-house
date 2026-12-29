@@ -6,7 +6,17 @@ export const FH = 3.05, Y = f => f < 0 ? f * 4.2 : f <= 1 ? 0 : 4.8 + (f - 2) * 
 export const NORTH = [.3746, -.9272], EAST = [.9272, .3746];
 const S = D.site, UN = D.units;
 export const BLD = Object.keys(S.B).map(Number).sort((a, b) => a - b);
-export const TERR = { '102-3': 1, '103-1': 1, '107-1': 1, '108-1': 1 };                    // 27·28층 그린테라스
+// 그린테라스: 두 층을 비운 하늘 정원. lo=바닥 층, door=홀에서 나가는 유리 미닫이문 [축, a, b, c0, c1](동 좌표 cm, 바깥이 c0 쪽), give=테라스에 내주는 홀 자락(그 층에는 현관이 없다), clr=걷어 내는 벽, ol=바닥 외곽선(m), at=[서는 자리, 보는 자리], f=화단·의자
+const T97 = (lo, X, Z) => ({ lo, door: ['v', Z + 23, Z + 313, X - 24, X], give: [[X - 5, Z + 80, 5, 105]], ol: [[-850, -325], [-723, -325], [-723, -440], [-34, -440], [-34, -24], [-4, -24], [-4, 326], [226, 326], [226, 1067], [239, 1067], [239, 1301], [-671, 1301], [-671, 1169], [-850, 1169]].map(([x, z]) => [(X + x) / 100, (Z + z) / 100]), at: [-250, 168, -900, 168].map((v, i) => (v + (i % 2 ? Z : X)) / 100),
+  f: [['lawn', -580, -330, 340, 340, 'N'], ['tbed', -186, -424, 136, 372, 'N'], ['tbed', 76, 400, 134, 630, 'N'], ['ttree', -560, 420, 260, 260, 'N'], ['bench', -620, 420, 46, 260, 'E'], ['bench', -286, 420, 46, 260, 'E'], ['tbed', -560, 760, 260, 130, 'N'], ['cafe', -780, -250, 150, 150, 'N'], ['cafe', -780, 60, 150, 150, 'N'], ['lounge', -500, 1120, 80, 80, 'S'], ['lounge', -380, 1120, 80, 80, 'S'], ['lounge', -120, 1120, 80, 80, 'S'], ['lounge', 0, 1120, 80, 80, 'S']].map(([t, x, z, ...q]) => [t, X + x, Z + z, ...q]) });
+export const TERR = {
+  '102-3': { lo: 27, door: ['h', 3600, 3930, 2452, 2497], give: [[3580, 2272, 165, 225], [3640, 2257, 105, 15]], clr: [[3580, 2230, 190, 222]], ol: [[32.21, 13.2], [40.88, 13.2], [40.88, 11.88], [49.94, 11.88], [49.94, 13.79], [51.15, 13.79], [51.15, 19.93], [49.45, 19.93], [49.45, 24.51], [35.8, 24.51], [35.8, 22.58], [35.22, 22.58], [35.22, 22.41], [32.21, 22.41]], at: [37.6, 21.6, 38.6, 12],
+    f: [['lawn', 3440, 1660, 620, 400, 'N'], ['tbed', 3236, 1400, 136, 800, 'N'], ['tbed', 4060, 2306, 850, 130, 'N'], ['ttree', 4180, 1660, 280, 280, 'N'], ['bench', 4180, 1600, 280, 46, 'N'], ['bench', 4180, 1954, 280, 46, 'S'], ['tbed', 4490, 1700, 150, 200, 'N'], ['cafe', 3560, 1410, 150, 150, 'N'], ['cafe', 3800, 1410, 150, 150, 'N'], ['lounge', 4800, 1440, 80, 80, 'E'], ['lounge', 4800, 1560, 80, 80, 'E'], ['lounge', 4800, 1800, 80, 80, 'E']] },
+  '103-1': T97(27, 1338, 2440), '107-1': T97(27, 1178, 2245),
+  '108-1': { lo: 26, door: ['h', 2085, 2440, 2940, 2962], give: [[2225, 2942, 100, 20]], ol: [[31.61, 27.14], [24.5, 27.14], [24.5, 29.4], [20.49, 29.4], [20.49, 27.9], [17.64, 27.9], [17.64, 21.61], [16.05, 21.61], [16.05, 13.94], [17.96, 13.94], [17.96, 12.72], [23.99, 12.72], [23.99, 17.21], [31.61, 17.21]], at: [21.3, 26, 20.2, 12],
+    f: [['lawn', 1740, 1700, 600, 400, 'N'], ['tbed', 2500, 2566, 630, 130, 'N'], ['ttree', 2440, 2040, 280, 280, 'N'], ['bench', 2440, 1980, 280, 46, 'N'], ['bench', 2440, 2334, 280, 46, 'S'], ['tbed', 2750, 2080, 150, 200, 'N'], ['tbed', 1790, 2260, 130, 480, 'N'], ['cafe', 1700, 1470, 150, 150, 'N'], ['cafe', 1960, 1370, 150, 150, 'N'], ['lounge', 3010, 1820, 80, 80, 'E'], ['lounge', 3010, 1940, 80, 80, 'E'], ['lounge', 3010, 2160, 80, 80, 'E']] }
+};
+export const terrAt = (b, f) => { for (const [k, t] of Object.entries(TERR)) if (+k.slice(0, 3) === b && (f === t.lo || f === t.lo + 1)) return t; return null; };
 const GRP = { 102: 'A', 108: 'A', 101: 'C', 109: 'C' }; export const grp = b => GRP[b] || 'B';
 const area = P => { let a = 0; for (let i = 0; i < P.length; i++) { const p = P[i], q = P[(i + 1) % P.length]; a += p[0] * q[1] - q[0] * p[1]; } return a / 2; };
 export const inP = (P, x, z) => { let c = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) { const [a, b] = P[i], [e, f] = P[j]; if ((b > z) !== (f > z) && x < (e - a) * (z - b) / (f - b) + a) c = !c; } return c; };
@@ -28,13 +38,13 @@ for (const b of BLD) {
   };
   for (const [i, ty, op, X, Z, fl] of s.L) {
     B.base[i] = { i, fl, ...B.mk(ty, op, X, Z) };
-    for (const [lo, hi] of fl) B.parts.push({ b, i, t: ty, lo, hi, k: 0 }); if (TERR[`${b}-${i}`]) B.parts.push({ b, i, t: '*그린테라스', lo: 27, hi: 28, k: 2 });
+    for (const [lo, hi] of fl) B.parts.push({ b, i, t: ty, lo, hi, k: 0 }); const t = TERR[`${b}-${i}`]; if (t) { t.b = b; t.i = i; t.P = t.ol.map(p => W(...p)); B.parts.push({ b, i, t: '*그린테라스', lo: t.lo, hi: t.lo + 1, k: 2, ter: t }); }
   }
 }
 // 펜트하우스: 제 평면의 외곽선으로 세운다. of는 층마다의 모양(200은 두 층)
 export const PHT = {}; for (const [t, p] of Object.entries(S.PH)) { PHT[t] = p; const of = Object.fromEntries(Object.entries(p.pl).map(([f, q]) => [f, byB[p.b].mk(...q)])); for (const i of p.l) byB[p.b].parts.push({ b: p.b, i, t, lo: p.f[0], hi: p.f[1], k: 3, m: i !== p.l[0], of }); }
 export const COM = S.CO; for (const [n, b, l, f] of COM) for (const i of l) byB[b].parts.push({ b, i, t: '#' + n, lo: f, hi: f, k: 1 });
-export const PART = []; for (const b of BLD) { const B = byB[b]; B.parts.sort((p, q) => p.i - q.i || p.lo - q.lo).forEach((p, n) => { p.id = (b - 100) * 100 + n; p.P = (p.of ? p.of[p.lo] : B.base[p.i]).P; PART.push(p); }); const A = [...Object.values(B.base).flatMap(o => o.P), ...B.cores.flatMap(o => o.p)], xs = A.map(p => p[0]), zs = A.map(p => p[1]); B.bb = [Math.min(...xs), Math.min(...zs), Math.max(...xs), Math.max(...zs)]; B.c = [(B.bb[0] + B.bb[2]) / 2, (B.bb[1] + B.bb[3]) / 2]; B.top = Math.max(...B.parts.map(p => p.hi)); B.R = Math.hypot(B.bb[2] - B.bb[0], B.bb[3] - B.bb[1]) / 2; B.lines = Object.keys(B.base).length;
+export const PART = []; for (const b of BLD) { const B = byB[b]; B.parts.sort((p, q) => p.i - q.i || p.lo - q.lo).forEach((p, n) => { p.id = (b - 100) * 100 + n; p.P = (p.ter || (p.of ? p.of[p.lo] : B.base[p.i])).P; PART.push(p); }); const A = [...Object.values(B.base).flatMap(o => o.P), ...B.cores.flatMap(o => o.p)], xs = A.map(p => p[0]), zs = A.map(p => p[1]); B.bb = [Math.min(...xs), Math.min(...zs), Math.max(...xs), Math.max(...zs)]; B.c = [(B.bb[0] + B.bb[2]) / 2, (B.bb[1] + B.bb[3]) / 2]; B.top = Math.max(...B.parts.map(p => p.hi)); B.R = Math.hypot(B.bb[2] - B.bb[0], B.bb[3] - B.bb[1]) / 2; B.lines = Object.keys(B.base).length;
   // 승강기홀 덩어리는 붙어 있는 라인 가운데 가장 높은 층까지
   B.cores.forEach((c, n) => { const E = edges(c.p); let h = 0; for (const o of Object.values(B.base)) { const near = o.P.some(p => c.p.some(q => Math.hypot(p[0] - q[0], p[1] - q[1]) < 3.4)) || E.some(e => inP(o.P, e.a[0] + e.r[0] * e.L / 2 + e.n[0] * .6, e.a[1] + e.r[1] * e.L / 2 + e.n[1] * .6)); if (near) h = Math.max(h, ...B.parts.filter(p => p.i === o.i).map(p => p.hi)); } c.h = h || B.top; c.id = (b - 100) * 100 + 90 + n; }); }
 export const partAt = (b, i, f) => byB[b].parts.find(p => p.i === i && f >= p.lo && f <= p.hi);
@@ -57,7 +67,7 @@ const fr = (g, e, u, w, o, y0, y1, col, k = 'fr') => { const c = [e.a[0] + e.r[0
 export const LED = { glass: 0, line: 1, fin: 2, bar: 3, sill: 4, gate: 5 }; const lc = (g, b, s = 0) => [g / 8 + .01, (b % 100) / 16, s];
 
 export function towers() {
-  const sk = new Skin(), g = new Geo(), led = new Geo();
+  const sk = new Skin(), g = new Geo(), led = new Geo(), ter = [];
   for (const b of BLD) {
     const B = byB[b], G = grp(b), a0 = B.th;
     // 라인마다 외벽 무늬를 정한다: 거실 쪽 큰 면은 남색 유리, 옆면과 뒷면은 흰 틀
@@ -68,7 +78,7 @@ export function towers() {
       if (r.t === '200') { const lo = r.of[34], hi = r.of[35]; if (r.lo === 34) { tile('rf', lo.sb, hi.vd, y1); cap(g, 'sf', P, y0, W1, 1); } else { cap(g, 'rf', P, y1, W1); tile('sf', hi.sb, [], y0, 1); } }
       else { if (!up) cap(g, 'rf', P, y1, W1); if (low || r.k === 3) cap(g, 'sf', P, y0, W1, 1); }
       for (const [a, c] of o.rail || []) if (r.k === 3) { g.wallP('gls', a[0], a[1], c[0], c[1], y0 + .1, y0 + 1.25, -1, W1); }
-      if (r.k === 2) { terrace(g, led, B, r, E, o); continue; }
+      if (r.k === 2) { ter.push(terrace(led, B, r.ter)); continue; }
       for (const e of E) {
         if (e.L < .12) continue; let W = winsOn(o, B, e); const front = W.some(w => w[3] === 'F'), sh = !!UN[o.ty].sh; if (r.k === 1) W = W.map(([p, q, k, c]) => [Math.max(.15, p - .4), Math.min(e.L - .15, q + .4), k, c]);
         const cut = [0]; for (let i = 1; i < W.length; i++) cut.push((W[i - 1][1] + W[i][0]) / 2); cut.push(e.L); if (!W.length) W = [null];
@@ -83,12 +93,12 @@ export function towers() {
     }
     for (const c of B.cores) {
       const E = edges(c.p), yt = Y(c.h + 1) + (G === 'C' ? 3.4 : 5), tint = hex(0xe4e3de);
-      for (const e of E) { if (e.L < .25) continue; const x = e.a[0] + e.r[0] * e.L / 2 + e.n[0] * .6, z = e.a[1] + e.r[1] * e.L / 2 + e.n[1] * .6, F = free(1, c.h, B.parts.filter(r => r.k !== 2 && inP(r.P, x, z)).map(r => [r.lo, r.hi])); for (const [f0, f1] of F) { if (f0 === 1) sk.seg(e, 0, e.L, 0, Y(2), 5, e.L > 1.6 ? [.3, e.L - .3, 4] : [-9, -9, 0], c.id, .3, tint); if (f1 >= 2) sk.seg(e, 0, e.L, Y(Math.max(2, f0)), Y(f1 + 1), 5, e.L > 2.4 ? [e.L / 2 - .5, e.L / 2 + .5, 5] : [-9, -9, 0], c.id, .6, tint); } sk.seg(e, 0, e.L, Y(c.h + 1), yt, 5, [-9, -9, 0], c.id, .8, tint); }
+      for (const e of E) { if (e.L < .25) continue; const x = e.a[0] + e.r[0] * e.L / 2 + e.n[0] * .6, z = e.a[1] + e.r[1] * e.L / 2 + e.n[1] * .6, F = free(1, c.h, B.parts.filter(r => r.k === 2 ? inP(r.P, x, z) && inP(r.P, x - e.n[0] * 1.2, z - e.n[1] * 1.2) : inP(r.P, x, z)).map(r => [r.lo, r.hi])); for (const [f0, f1] of F) { if (f0 === 1) sk.seg(e, 0, e.L, 0, Y(2), 5, e.L > 1.6 ? [.3, e.L - .3, 4] : [-9, -9, 0], c.id, .3, tint); if (f1 >= 2) sk.seg(e, 0, e.L, Y(Math.max(2, f0)), Y(f1 + 1), 5, e.L > 2.4 ? [e.L / 2 - .5, e.L / 2 + .5, 5] : [-9, -9, 0], c.id, .6, tint); } sk.seg(e, 0, e.L, Y(c.h + 1), yt, 5, [-9, -9, 0], c.id, .8, tint); }
       cap(g, 'rf', c.p, yt, W1);
     }
     crown(g, led, B, G);
   }
-  return { sk, g, led };
+  return { sk, g, led, ter };
 }
 // 벽에서 튀어나온 살: 흰 기둥과 층띠, 남색 유리면의 가는 살, 금빛 세로줄
 function relief(g, led, e, u0, u1, f0, f1, w, st, G, r, j) {
@@ -98,13 +108,42 @@ function relief(g, led, e, u0, u1, f0, f1, w, st, G, r, j) {
   else if (st === 3) { const n = Math.max(3, Math.round(L / .42)); for (let k = 0; k < n; k++) fr(g, e, u0 + L * (k + .5) / n, .14, .26, a, z, GLD); }
   if (G === 'C' && w && w[3] === 'F') for (let f = f0; f <= f1; f++) if ((f * 3 + r.i) % 4 === 0) { fr(g, e, (w[0] + w[1]) / 2, w[1] - w[0] + .3, .5, Y(f) - .16, Y(f) + .05, WHI); fr(led, e, (w[0] + w[1]) / 2, w[1] - w[0], .56, Y(f) - .13, Y(f) - .01, lc(LED.sill, r.b, .5), 'led'); }
 }
-// 27·28층 그린테라스: 두 층을 비운 하늘 정원. 테두리에 불빛 선
-function terrace(g, led, B, r, E, o) {
-  const y0 = Y(27), y1 = Y(29); cap(g, 'gd', r.P, y0 + .05, W1); cap(g, 'sf', r.P, y1 - .02, W1, 1);
-  for (const e of E) { if (e.L < .9 || !free(27, 28, covered(B, r.i, e, 0, e.L)).length) { if (e.L >= .9) { const c = [e.a[0] + e.r[0] * e.L / 2 - e.n[0] * .1, e.a[1] + e.r[1] * e.L / 2 - e.n[1] * .1]; g.boxP('st', c[0], c[1], e.L, .2, Math.atan2(e.r[1], e.r[0]), y0, y1, IVO); } continue; } g.wallP('gls', e.a[0], e.a[1], e.a[0] + e.r[0] * e.L, e.a[1] + e.r[1] * e.L, y0 + .1, y0 + 1.25, -1, W1); fr(g, e, e.L / 2, e.L, .1, y0 + 1.25, y0 + 1.3, CHA); fr(g, e, e.L / 2, e.L + .3, .34, y0 - .25, y0 + .1, WHI); fr(g, e, e.L / 2, e.L + .3, .34, y1 - .1, y1 + .25, WHI);
-    fr(led, e, e.L / 2, e.L + .3, .42, y0 - .3, y0 - .1, lc(LED.line, r.b, .2), 'led'); fr(led, e, e.L / 2, e.L + .3, .42, y1 + .1, y1 + .3, lc(LED.line, r.b, .2), 'led'); if (e.L > 3) for (const u of [.05, e.L - .05]) fr(led, e, u, .18, .42, y0, y1, lc(LED.line, r.b, .2), 'led'); }
-  r.P.forEach((p, i) => { const e = E[i], f = E[(i + r.P.length - 1) % r.P.length]; if (e.L < 2.2 || f.L < 2.2) return; const x = p[0] - (e.n[0] + f.n[0]) * .7, z = p[1] - (e.n[1] + f.n[1]) * .7; if (inP(r.P, x, z)) g.boxP('fr', x, z, .8, .8, B.th, y0, y1, WHI); });
-  for (let k = 0; k < 16; k++) { const xs = r.P.map(p => p[0]), zs = r.P.map(p => p[1]), x = Math.min(...xs) + h01(r.id, k) * (Math.max(...xs) - Math.min(...xs)), z = Math.min(...zs) + h01(k, r.id) * (Math.max(...zs) - Math.min(...zs)); if (inP(r.P, x, z)) blob(g, x, y0 + .8 + h01(k, 3) * .8, z, .7 + h01(k, 4) * .7, hex(0x7f9a4a), k); } void o;
+// 테라스 바닥을 사각형으로 나누고(cm), 가장자리를 트인 데와 막힌 데로 가른다. 트인 데: 난간, 막힌 데: 옆집이나 홀의 벽
+for (const t of Object.values(TERR)) {
+  const B = byB[t.b], C = B.s.core, U = v => [...new Set(v)].sort((a, b) => a - b), xs = U(t.ol.map(p => p[0])), zs = U(t.ol.map(p => p[1])), R = [];
+  for (let j = 0; j + 1 < zs.length; j++) { let s = null; for (let i = 0; i < xs.length; i++) { const on = i + 1 < xs.length && inP(t.ol, (xs[i] + xs[i + 1]) / 2, (zs[j] + zs[j + 1]) / 2); if (on && s === null) s = xs[i]; if (!on && s !== null) { const q = R.find(r => r[0] === s && r[2] === xs[i] && r[3] === zs[j]); if (q) q[3] = zs[j + 1]; else R.push([s, zs[j], xs[i], zs[j + 1]]); s = null; } } }
+  t.R = R.map(r => [r[0] * 100, r[1] * 100, (r[2] - r[0]) * 100, (r[3] - r[1]) * 100]);
+  const solid = (x, z) => Object.values(B.base).some(o => o.i !== t.i && inP(o.ol, x, z)) || B.cores.some(c => inP(c.lp, x, z)) || [...C.ps, ...C.walls].some(r => x * 100 > r[0] && x * 100 < r[0] + r[2] && z * 100 > r[1] && z * 100 < r[1] + r[3]);
+  t.open = []; t.shut = []; const E = edges(t.ol);
+  for (const e of E) { const n = Math.max(1, Math.round(e.L / .1)); let s = 0, k = null; for (let i = 0; i <= n; i++) { const u = (i + .5) * e.L / n, q = i < n && [.3, .45].some(o => solid(e.p[0] + e.d[0] * u + e.n[0] * o, e.p[1] + e.d[1] * u + e.n[1] * o)); if (i === n || q !== k) { if (k !== null && i > s) { const a = s * e.L / n, c = i * e.L / n; (k ? t.shut : t.open).push({ p: [e.p[0] + e.d[0] * a, e.p[1] + e.d[1] * a], q: [e.p[0] + e.d[0] * c, e.p[1] + e.d[1] * c], n: e.n, d: e.d, L: c - a }); } s = i; k = q; } } }
+  for (const L of [t.open, t.shut]) for (const o of [...L]) if (o.L < .3 && L === t.open) { L.splice(L.indexOf(o), 1); t.shut.push(o); }
+  t.cols = t.ol.flatMap((p, i) => { const e = E[i], f = E[(i + E.length - 1) % E.length]; if (e.L < 2.2 || f.L < 2.2) return []; const x = p[0] - (e.n[0] + f.n[0]) * .62, z = p[1] - (e.n[1] + f.n[1]) * .62, on = o => t.open.some(q => q.n === o.n && Math.abs((p[0] - q.p[0]) * q.n[0] + (p[1] - q.p[1]) * q.n[1]) < .01 && [q.p, q.q].some(v => Math.hypot(v[0] - p[0], v[1] - p[1]) < .4)); return inP(t.ol, x, z) && on(e) && on(f) ? [[x, z]] : []; });
+}
+// 그린테라스의 겉모습. L=바닥 층, U=그 위층, Z=위층 홀의 유리창. 걸을 때는 그 층 몫만 숨기고 실내 모형이 대신한다
+function terrace(led, B, t) {
+  const L = new Geo(), U = new Geo(), Z = new Geo(), y0 = Y(t.lo), ym = Y(t.lo + 1), y1 = Y(t.lo + 2), b = B.b, D = t.door, WD = hex(0x8a5f3c);
+  const strip = (g, k, e, a, c, o0, o1, ya, yb, col) => { const P = [[e.p[0] + e.d[0] * a + e.n[0] * o0, e.p[1] + e.d[1] * a + e.n[1] * o0], [e.p[0] + e.d[0] * c + e.n[0] * o1, e.p[1] + e.d[1] * c + e.n[1] * o1]]; lb(g, k, B, Math.min(P[0][0], P[1][0]), Math.min(P[0][1], P[1][1]), Math.max(P[0][0], P[1][0]), Math.max(P[0][1], P[1][1]), ya, yb, col); };
+  for (const r of t.R) { const q = [r[0] / 100, r[1] / 100, (r[0] + r[2]) / 100, (r[1] + r[3]) / 100], c = [[q[0], q[3]], [q[2], q[3]], [q[2], q[1]], [q[0], q[1]]]; L.quad('dk', ...c.map(p => { const w = B.W(...p); return [w[0], y0 + .02, w[1]]; }), [0, 1, 0], c.flat()); }
+  cap(U, 'tw', t.P, y1 - .02, hex(0xd9d6cf), 1);
+  for (const e of t.open) {
+    strip(L, 'gls', e, 0, e.L, -.13, -.11, y0 + .1, y0 + 1.2, W1); strip(L, 'fr', e, 0, e.L, -.15, -.09, y0 + 1.18, y0 + 1.23, CHA); strip(L, 'fr', e, 0, e.L, -.2, 0, y0, y0 + .12, WHI);
+    strip(U, 'fr', e, -.15, e.L + .15, 0, .22, y0 - .3, y0 + .1, WHI); strip(U, 'fr', e, -.15, e.L + .15, 0, .22, y1 - .12, y1 + .25, WHI);
+    strip(led, 'led', e, -.15, e.L + .15, .2, .3, y0 - .24, y0 - .06, lc(LED.line, b, .2)); strip(led, 'led', e, -.15, e.L + .15, .2, .3, y1 + .02, y1 + .2, lc(LED.line, b, .2));
+    for (const [v, u] of [[e.p, 0], [e.q, e.L]]) if (!t.open.some(q => q !== e && [q.p, q.q].some(w => Math.hypot(w[0] - v[0], w[1] - v[1]) < .5))) strip(led, 'led', e, u ? u - .16 : 0, u ? u : .16, .06, .24, y0 - .2, y1 + .1, lc(LED.line, b, .2)); // 띠의 양 끝만 세로로 잇는다
+  }
+  const vd = D[0] === 'v', d0 = D[1] / 100, d1 = D[2] / 100;
+  for (const e of t.shut) { const v = Math.abs(e.d[1]) > .5; let P = [[0, e.L]]; if (v === vd && Math.abs(e.p[v ? 0 : 1] - D[3] / 100) < .4) { const s = v ? e.d[1] : e.d[0], w = [d0, d1].map(q => (q - e.p[v ? 1 : 0]) * s).sort((a, c) => a - c); P = [[0, Math.min(e.L, w[0])], [Math.max(0, w[1]), e.L]].filter(q => q[1] - q[0] > .03); if (w[0] > e.L || w[1] < 0) P = [[0, e.L]]; } for (const [a, c] of P) { strip(L, 'tw', e, a, c, -.1, 0, y0, ym, IVO); strip(U, 'tw', e, a, c, -.1, 0, ym, y1, IVO); } }
+  for (const [x, z] of t.cols) { lb(L, 'tw', B, x - .35, z - .35, x + .35, z + .35, y0, ym, WHI); lb(U, 'tw', B, x - .37, z - .37, x + .37, z + .37, ym, y1, hex(0xd9dad6)); }
+  const o0 = D[3] / 100 - .1, dr = (g, k, a, c, p, q, ya, yb, col) => vd ? lb(g, k, B, o0 + p, a, o0 + q, c, ya, yb, col) : lb(g, k, B, a, o0 + p, c, o0 + q, ya, yb, col); // 홀 쪽 유리문(아래층)과 유리창(위층)
+  for (const [g, a, h] of [[L, y0, 2.4], [Z, ym, 2.45]]) { dr(g, 'gz', d0, d1, .03, .09, a + .03, a + h, W1); dr(g, 'tw', d0, d1, 0, .1, a + h, a + FH, IVO); for (let k = 0; k <= 4; k++) { const u = d0 + (d1 - d0 - .05) * k / 4; dr(g, 'fr', u, u + .05, 0, .05, a, a + h, CHA); } for (const v of [0, h - .05]) dr(g, 'fr', d0, d1, 0, .05, a + v, a + v + .05, CHA); }
+  t.f.forEach(([k, X, Zz, w, h], n) => { const x0 = X / 100, z0 = Zz / 100, x1 = x0 + w / 100, z1 = z0 + h / 100, cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, bl = (x, y, z, r, i) => { const q = B.W(x, z); blob(L, q[0], y, q[1], r, [hex(0x7f9a4a), hex(0x6d8a43), hex(0x93a85a)][i % 3], n * 31 + i); };
+    if (k === 'tbed' || k === 'ttree') { lb(L, 'tw', B, x0, z0, x1, z1, y0, y0 + .42, IVO); lb(L, 'gd', B, x0 + .08, z0 + .08, x1 - .08, z1 - .08, y0 + .4, y0 + .45, W1); lb(L, 'tl', B, x0 - .015, z0 - .015, x1 + .015, z1 + .015, y0 + .05, y0 + .09, W1); const m = Math.min(16, Math.round(w * h / 6000)); for (let i = 0; i < m; i++) bl(x0 + .3 + h01(n, i, b) * (x1 - x0 - .6), y0 + .62 + h01(i, n) * .25, z0 + .3 + h01(i, b, n) * (z1 - z0 - .6), .3 + h01(i, 5) * .2, i); }
+    if (k === 'ttree') { lb(L, 'fr', B, cx - .1, cz - .1, cx + .1, cz + .1, y0 + .4, y0 + 2.6, WD); for (let i = 0; i < 9; i++) { const a = i * 2.4, q = 1.05 * Math.sqrt((i + .5) / 9); bl(cx + Math.cos(a) * q, y0 + 3 + (1 - q) * .8, cz + Math.sin(a) * q, .75, i); } }
+    if (k === 'tbed') { const v = h > w, l = Math.max(w, h) / 100, m = Math.max(1, Math.round(l / 2.4)); for (let i = 0; i < m; i++) { const u = (i + .5) * l / m, x = v ? cx : x0 + u, z = v ? z0 + u : cz; lb(L, 'fr', B, x - .04, z - .04, x + .04, z + .04, y0 + .4, y0 + 1.7, WD); for (let j = 0; j < 3; j++) bl(x + (h01(i, j) - .5) * .5, y0 + 1.75 + j * .3, z + (h01(j, i) - .5) * .5, .5, i + j); } }
+    if (k === 'lawn') lb(L, 'gd', B, x0, z0, x1, z1, y0, y0 + .05, W1);
+    if (k === 'bench') lb(L, 'fr', B, x0, z0, x1, z1, y0 + .1, y0 + .44, WD); if (k === 'cafe') { lb(L, 'fr', B, cx - .35, cz - .35, cx + .35, cz + .35, y0 + .68, y0 + .73, WHI); lb(L, 'fr', B, cx - .04, cz - .04, cx + .04, cz + .04, y0, y0 + .7, CHA); } if (k === 'lounge') lb(L, 'fr', B, cx - .33, cz - .33, cx + .33, cz + .33, y0 + .14, y0 + .44, hex(0xb7a58c)); });
+  for (const r of t.R) { const nx = Math.round(r[2] / 280), nz = Math.round(r[3] / 280); for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) { const x = (r[0] + (i + .5) * r[2] / nx) / 100, z = (r[1] + (j + .5) * r[3] / nz) / 100; lb(U, 'tl', B, x - .07, z - .07, x + .07, z + .07, y1 - .06, y1 - .025, W1); } }
+  return { b, lo: t.lo, L, U, Z };
 }
 // ── 옥상 ──
 const lb = (g, k, B, x0, z0, x1, z1, y0, y1, col) => { const [x, z] = B.W((x0 + x1) / 2, (z0 + z1) / 2); g.boxP(k, x, z, x1 - x0, z1 - z0, B.th, y0, y1, col); };

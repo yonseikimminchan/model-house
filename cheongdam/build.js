@@ -210,6 +210,9 @@ const F = {
   steps(b, w, d) { const n = 15; for (let i = 0; i < n; i++) { const z = d / 2 - (i + 1) * d / n; b.box('conc', -w * .42, 0, z, -w * .04, Math.min(2.6, (i + 1) * .17), z + d / n, CON); } b.box('metal', -w * .02, 0, -d / 2, 0, 1.1, d / 2, DRK); b.box('metal', -w * .46, 0, -d / 2, -w * .44, 1.1, d / 2, DRK); },
   grove(b, w, d) { b.box('matte', -w / 2, 0, -d / 2, w / 2, .4, d / 2, hex(0xe4e1d8)); b.box('soil', -w / 2 + .1, .39, -d / 2 + .1, w / 2 - .1, .42, d / 2 - .1, hex(0x5c4a3a)); const nx = Math.max(1, Math.round(w / 3.2)), nz = Math.max(1, Math.round(d / 3)); for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) sapling(b, -w / 2 + (i + .5) * w / nx, .4, -d / 2 + (j + .5) * d / nz, 1); const m = Math.min(60, w * d * .7); for (let i = 0; i < m; i++) b.blob('leaf', (rnd() - .5) * (w - .7), .5, (rnd() - .5) * Math.max(.1, d - .7), .22 + rnd() * .14, pick(GRN)); },
   gdn(b, w, d) { F.grove(b, w, d); },
+  lawn(b, w, d) { b.box('matte', -w / 2, 0, -d / 2, w / 2, .02, d / 2, hex(0xd9d5ca)); b.box('f_grass', -w / 2 + .06, .015, -d / 2 + .06, w / 2 - .06, .035, d / 2 - .06, W1); },
+  tbed(b, w, d) { F.grove(b, w, d); b.box('lite', -w / 2 - .012, .04, -d / 2 - .012, w / 2 + .012, .07, d / 2 + .012, W1); },
+  ttree(b, w, d) { b.box('matte', -w / 2, 0, -d / 2, w / 2, .45, d / 2, hex(0xe4e1d8)); b.box('soil', -w / 2 + .1, .44, -d / 2 + .1, w / 2 - .1, .47, d / 2 - .1, hex(0x5c4a3a)); b.box('lite', -w / 2 - .012, .04, -d / 2 - .012, w / 2 + .012, .07, d / 2 + .012, W1); for (let i = 0; i < 18; i++) b.blob('leaf', (rnd() - .5) * (w - .6), .55, (rnd() - .5) * (d - .6), .24 + rnd() * .12, pick(GRN)); b.noclip++; b.cyl('oak', 0, 0, .12, .45, 2.7, hex(0x7a5c44), 12, .08); for (const a of [.6, 2.7, 4.6]) { b.push([Math.cos(a), Math.sin(a), -Math.sin(a), Math.cos(a), 0, 0]); b.poly('oak', [[-.03, 1.9, 0], [.03, 1.9, 0], [.75, 2.95, 0], [.7, 3, 0]], [0, 0, 1], [[0, 0], [1, 0], [1, 1], [0, 1]], hex(0x7a5c44)); b.pop(); } for (let i = 0; i < 34; i++) { const a = i * 2.4, q = 1.5 * Math.sqrt((i + .5) / 34); b.blob('leaf', Math.cos(a) * q, 2.75 + (1 - q / 1.6) * 1.2 + rnd() * .4, Math.sin(a) * q, .4 + rnd() * .16, pick(GRN)); } b.noclip--; },
   bigtree(b, w, d) { b.box('matte', -w / 2, 0, -d / 2, w / 2, .45, d / 2, hex(0xe4e1d8)); b.box('soil', -w / 2 + .12, .44, -d / 2 + .12, w / 2 - .12, .47, d / 2 - .12, hex(0x6d7d43)); b.noclip++; b.cyl('oak', 0, 0, .28, .45, 3.4, hex(0x7a5c44), 12, .18); for (let i = 0; i < 34; i++) { const a = i * 2.4, q = 2.5 * Math.sqrt((i + .5) / 34); b.blob('leaf', Math.cos(a) * q, 4 + (1 - q / 2.6) * 1.8 + rnd() * .8, Math.sin(a) * q, .8 + rnd() * .3, pick(GRN)); } b.noclip--; },
   shower(b, w, d, o, ctx) { // 유리 칸막이는 벽이 없는 쪽에 세운다
     b.box('tile', -w / 2, .003, -d / 2, w / 2, .012, d / 2, hex(0xd3d6d5));
@@ -351,7 +354,7 @@ export function buildPlate(p, units, o) {
   facade(-.28, H);
   curt = o.ceiling ? 1 : 0; for (const q of p.ops) if (q[0] !== 'Y' || !o.ceiling) opening(b, q, 'fac');
   for (const g of p.g) railing(b, g, 1);
-  for (const g of p.R) railing(b, g, 0);
+  for (const g of p.R) railing(b, g, 0, p.tr ? 1.2 : 1.1);
   for (const s of p.st) stairs(b, s, (o.up || 3.05) / 2, (o.dn || 3.05) / 2, o.ceiling);
   if (o.ceiling) for (const s of p.st) { // 걸어서 오르내릴 때 보이는 위·아래층 계단실 벽
     const R = [s[0] - 30, s[1] - 30, s[0] + s[2] + 30, s[1] + s[3] + 30], up = o.up || 3.05, dn = o.dn || 3.05; b.noclip++;
@@ -380,7 +383,7 @@ export function buildPlate(p, units, o) {
     for (const o of out) { const same = out.filter(q => q.k === o.k), m = o.r.reduce((a, q) => q[2] * q[3] > a[2] * a[3] ? q : a); o.n = same.length > 1 ? `${o.k} ${same.indexOf(o) + 1}` : o.k; o.a = o.r.reduce((s, q) => s + q[2] * q[3] / 1e4, 0); o.c = [(m[0] + m[2] / 2) * CM, (m[1] + m[3] / 2) * CM]; }
     const main = u.t.find(t => t[0].includes('거실')) || [0, u.w / 2, u.h / 2]; U.push({ t, i: ui, rooms, out, lab, c: c(main) });
   });
-  for (const f of p.f) { furn(fur, f, ctx); fill(fm, f.slice(1, 5), .7); }
+  for (const f of p.f) { furn(fur, f, ctx); if (f[0] !== 'lawn') fill(fm, f.slice(1, 5), .7); }
   if (o.ceiling) { const hole = (x, z) => p.holes?.some(q => x > q[0] && x < q[0] + q[2] && z > q[1] && z < q[1] + q[3]); for (const r of p.cl || p.roof || p.slab) { const x0 = r[0] * CM, z0 = r[1] * CM, x1 = x0 + r[2] * CM, z1 = z0 + r[3] * CM; top.poly('ceil', [[x0, H, z0], [x1, H, z0], [x1, H, z1], [x0, H, z1]], [0, -1, 0], [[x0, z0], [x1, z0], [x1, z1], [x0, z1]]); }
     const spot = (x, z) => { top.box('metal', x - .055, H - .012, z - .055, x + .055, H - .001, z + .055, WHT); top.box('lite', x - .035, H - .016, z - .035, x + .035, H - .011, z + .035, W1); };
     for (const u of U) for (const r of u.rooms) if (!r.k && !r.v) { const big = r.n.includes('거실') ? r.r.reduce((a, q) => q[2] * q[3] > a[2] * a[3] ? q : a) : null; for (const q of r.r) {
@@ -388,7 +391,7 @@ export function buildPlate(p, units, o) {
       if ((q === big || r.n === '침실1') && q[2] > 240 && q[3] > 240 && !p.holes?.some(z => q[0] < z[0] + z[2] - 5 && z[0] < q[0] + q[2] - 5 && q[1] < z[1] + z[3] - 5 && z[1] < q[1] + q[3] - 5)) { const w = q === big ? .55 : .4, y = H - .11; for (const [a, c, d, e] of [[x0, z0, x1, z0 + w], [x0, z1 - w, x1, z1], [x0, z0 + w, x0 + w, z1 - w], [x1 - w, z0 + w, x1, z1 - w]]) top.box('ceil', a, y, c, d, H - .003, e, W1); const i = w + .004; for (const [a, c, d, e] of [[x0 + i, z0 + i, x1 - i, z0 + i + .03], [x0 + i, z1 - i - .03, x1 - i, z1 - i], [x0 + i, z0 + i, x0 + i + .03, z1 - i], [x1 - i - .03, z0 + i, x1 - i, z1 - i]]) top.box('lite', a, H - .05, c, d, H - .02, e, W1); }
       const nx = Math.max(1, Math.round(q[2] / 170)), nz = Math.max(1, Math.round(q[3] / 170)); for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) if (!hole(q[0] + (i + .5) * q[2] / nx, q[1] + (j + .5) * q[3] / nz)) spot((q[0] + (i + .5) * q[2] / nx) * CM, (q[1] + (j + .5) * q[3] / nz) * CM); } }
     for (const q of p.hall || []) if (q[2] > 90 && q[3] > 90) { const v = q[3] > q[2], L = (v ? q[3] : q[2]) * CM, W = (v ? q[2] : q[3]) * CM, x0 = q[0] * CM, z0 = q[1] * CM, B = (k, a0, w0, a1, w1, y0, y1, col) => v ? top.box(k, x0 + w0, y0, z0 + a0, x0 + w1, y1, z0 + a1, col) : top.box(k, x0 + a0, y0, z0 + w0, x0 + a1, y1, z0 + w1, col); for (const t of W > 1.7 ? [.3, .7] : [.5]) { B('metal', .12, W * t - .03, L - .12, W * t + .03, H - .006, H - .001, hex(0x14120f)); for (let a = .5; a < L - .3; a += 1.15) B('lite', a - .035, W * t - .022, a + .035, W * t + .022, H - .012, H - .005, W1); } }
-    for (const [, , rs] of p.fl) if (rs !== p.hall) for (const q of rs) if (q[2] > 100 && q[3] > 100) for (let x = q[0] + 90; x < q[0] + q[2] - 40; x += 260) for (let z = q[1] + 70; z < q[1] + q[3] - 40; z += 260) top.box('lite', x * CM - .1, H - .02, z * CM - .1, x * CM + .1, H - .002, z * CM + .1, W1); }
+    for (const [m, , rs] of p.fl) if (rs !== p.hall && m !== 'deck') for (const q of rs) if (q[2] > 100 && q[3] > 100) for (let x = q[0] + 90; x < q[0] + q[2] - 40; x += 260) for (let z = q[1] + 70; z < q[1] + q[3] - 40; z += 260) top.box('lite', x * CM - .1, H - .02, z * CM - .1, x * CM + .1, H - .002, z * CM + .1, W1); }
   return { doors: b.doors, arch: b.g, furn: fur.g, top: top.g, units: U, blocked, ao: aoMap(wm, fm, gw, gh), grid: { gw, gh, G, px, pz } };
 }
 

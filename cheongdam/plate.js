@@ -47,8 +47,10 @@ const CO = {}; const coreOf = (b, f) => CO[S.DATA.B[b].corex?.[f] ? b + '|' + f 
 export const evStops = (b, e) => { const h = S.byB[b].cores[coreOf(b).ev.find(q => q[0][0] === e[0] && q[0][1] === e[1])?.[1] ?? 0].h, o = [-4, -3, -2, -1]; for (let f = 1; f <= h; f++) o.push(f); return o; };
 const cache = new Map();
 export function floorPlate(b, f) {
-  const B = S.byB[b], CC = coreOf(b, f), C = Object.fromEntries(Object.entries(CC).filter(q => q[0] !== 'at').map(([k, v]) => [k, v.filter(q => f <= B.cores[q[1]].h).map(q => q[0])])), on = S.DATA.B[b].L.filter(L => { const q = f > 1 && S.partAt(b, L[0], f); return q && q.k !== 2 && !(q.k === 3 && q.m); }); const key = b + '|' + B.cores.map(c => f <= c.h ? 1 : 0).join('') + (f < 0 ? 'P' + f : f === 1 ? 1 : on.map(L => L[0] + typeAt(b, L[0], f) + (S.partAt(b, L[0], f).k || '')).join());
+  const B = S.byB[b], CC = coreOf(b, f), C = Object.fromEntries(Object.entries(CC).filter(q => q[0] !== 'at').map(([k, v]) => [k, v.filter(q => f <= B.cores[q[1]].h).map(q => q[0])])), on = S.DATA.B[b].L.filter(L => { const q = f > 1 && S.partAt(b, L[0], f); return q && q.k !== 2 && !(q.k === 3 && q.m); }); const key = b + '|' + B.cores.map(c => f <= c.h ? 1 : 0).join('') + (f < 0 ? 'P' + f : f === 1 ? 1 : on.map(L => L[0] + typeAt(b, L[0], f) + (S.partAt(b, L[0], f).k || '')).join() + (S.terrAt(b, f)?.lo === f ? 'T' : ''));
   if (cache.has(key)) return cache.get(key);
+  // 그린테라스가 있는 층: 현관 앞 홀 자락은 테라스에 내주고, 그 자리에 큰 유리 미닫이문(위층은 여닫지 않는 유리창)을 낸다
+  const T = f > 1 ? S.terrAt(b, f) : null, up = T && f > T.lo; if (T) C.hall = C.hall.filter(r => !T.give.some(g => g[0] === r[0] && g[1] === r[1]));
   const p = { t: '', H: 2.5, solid: 0, clad: f >= 1, out: [], units: [], fl: [['stone', '승강기홀', C.hall]], hall: C.hall, ev: C.ev, st: C.st, ps: [], g: [], v: [], R: [], f: [], ops: C.ops.map(o => o.slice()), walls: [], fac: [], voids: [], rails: [], steps: [], slab: [], roof: [], no: [], pt: [] };
   if (f > 1) {
     const UW = [], jf = []; for (const L0 of on) { const L = placeOf(b, L0, f), t = L[1], u = UN[t], m = M(L), tr = r => rectOf(m, r), q = S.partAt(b, L[0], f); p.units.push([t, L[2], L[3], L[4]]); p.no.push(L[0]); p.pt.push(q); UW.push(u.walls.map(tr)); p.ops.push(...u.ops.map(o => opT(m, o))); const s = slabOf(u).map(tr); p.roof.push(...s); p.slab.push(...s, ...u.x.map(e => tr(e.slice(1, 5)))); p.rails.push(...railsOf(u, m)); p.voids.push(...u.rooms.filter(r => r.m === 'void').flatMap(r => r.r).map(tr)); if (t === '200') { p.dup = duplex(L[2], L[3], L[4], S.PHT[200].pl[35]); p.steps = p.dup.steps; } }
@@ -56,7 +58,14 @@ export function floorPlate(b, f) {
     { const Z = p.ops.filter(o => o[0] === 'E').map(o => { const r = opRect(o), i = o[1] === 'h' ? 1 : 0; r[i] -= 25; r[2 + i] += 50; r[1 - i] += 1; r[3 - i] -= 2; return r; }), clr = L => Z.reduce((a, z) => a.flatMap(w => cut(w, z)), L); p.walls.push(...clr(C.walls)); p.ps.push(...clr(C.ps)); } // 현관문 앞에 걸친 얇은 벽은 비운다
     if (jf.length) p.fl.push(['conc2', '평면 자료 대기', jf]);
     // 세대가 없는 라인(낮은 층수·그린테라스): 현관 자리를 막는다
-    for (const L of S.DATA.B[b].L) if (!on.includes(L) && S.partAt(b, L[0], f)?.k !== 3) { const m = M(L), u = UN[L[1]], e = u.ops.find(o => o[0] === 'E'), r = rectOf(m, opRect(e)), g = 14; if (CC.at(r) >= f) p.walls.push([r[0] - g, r[1] - g, r[2] + 2 * g, r[3] + 2 * g]); }
+    for (const L of S.DATA.B[b].L) if (!on.includes(L) && S.partAt(b, L[0], f)?.k !== 3 && L[0] !== T?.i) { const m = M(L), u = UN[L[1]], e = u.ops.find(o => o[0] === 'E'), r = rectOf(m, opRect(e)), g = 14; if (CC.at(r) >= f) p.walls.push([r[0] - g, r[1] - g, r[2] + 2 * g, r[3] + 2 * g]); }
+    if (T) {
+      const D = T.door, dr = D[0] === 'h' ? [D[1], D[3], D[2] - D[1], D[4] - D[3]] : [D[3], D[1], D[4] - D[3], D[2] - D[1]], isect = (a, c) => { const x = Math.max(a[0], c[0]), z = Math.max(a[1], c[1]), w = Math.min(a[0] + a[2], c[0] + c[2]) - x, h = Math.min(a[1] + a[3], c[1] + c[3]) - z; return w > 1 && h > 1 ? [[x, z, w, h]] : []; }, near = r => T.R.some(q => r[0] < q[0] + q[2] + 12 && q[0] < r[0] + r[2] + 12 && r[1] < q[1] + q[3] + 12 && q[1] < r[1] + r[3] + 12);
+      p.walls.push(...C.w1.flatMap(r => T.R.flatMap(q => isect(r, q))), ...p.ps.filter(near)); p.ps = p.ps.filter(r => !near(r)); for (const z of [dr, D[0] === 'h' ? [dr[0], dr[1] - 60, dr[2], 60] : [dr[0] - 60, dr[1], 60, dr[3]], ...(T.clr || [])]) { // 문과 그 앞을 비운다
+        p.walls = p.walls.flatMap(w => cut(w, z)); p.ps = p.ps.flatMap(w => cut(w, z)); C.walls = C.walls.flatMap(w => cut(w, z)); C.w1 = C.w1.flatMap(w => cut(w, z)); C.ps = C.ps.flatMap(w => cut(w, z)); }
+      p.ops.push([up ? 'Q' : 'T', ...D, '0', '-', '-', 1]); p.ter = T; p.slab.push(dr); p.roof.push(dr);
+      if (!up) { const cm = v => Math.round(v * 1000) / 10; p.tr = p.out = T.R; p.fl.push(['deck', '그린테라스', T.R]); p.slab.push(...T.R); p.f.push(...T.f); p.walls.push(...T.cols.map(([x, z]) => [cm(x - .35), cm(z - .35), 70, 70])); for (const e of T.open) p.R.push([[e.p, 0], [e.q, 0]].flatMap(([v]) => [cm(v[0] - e.n[0] * .12), cm(v[1] - e.n[1] * .12)])); }
+    }
   } else { p.walls.push(...C.w1); }
   const core = [...C.hall, ...C.walls, ...C.ps, ...C.w1, ...C.ops.map(opRect), ...C.ev.map(e => e.slice(0, 4))]; p.slab.push(...core); p.roof.push(...core, ...C.st.map(e => e.slice(0, 4)));
   if (f < 0) parking(p, B, C, f);
