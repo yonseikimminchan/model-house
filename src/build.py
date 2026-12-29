@@ -11,7 +11,7 @@ def wr(t,*p): open(os.path.join(*p),'w',encoding='utf-8').write(t)
 NAME,SHORT,URL='도면 모델하우스','모델하우스','https://yonseikimminchan.github.io/model-house/'
 CDN='https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js'
 # 승강기: 모델은 lift/에서 고치고, 설치한 단지에는 빌드할 때 옮긴다. 화면 틀의 /*@css 파일 [감싸는 클래스]*/ 자리에는 src/의 그 CSS가 들어간다
-for a,b in (('titan',('songpa','guryong')),('hotel',('dongjak',))):
+for a,b in (('titan',('songpa','guryong')),('hotel',('dongjak',)),('noir',('cheongdam',))):
     for c in b: shutil.copyfile(os.path.join(ROOT,'lift',a+'.js'),os.path.join(ROOT,c,'lift.js'))
 def page(c): return re.sub(r'/\*@css (\S+)(?: (\.\S+))?\*/',lambda m:rd(SRC,m[1]) if not m[2] else re.sub(r'(?<![\w-])#(cop|call)\b',r':where('+m[2]+r') #\1',rd(SRC,m[1])),rd(SRC,c,'page.html'))
 LIST=json.load(open(os.path.join(SRC,'list.json'),encoding='utf-8')); E=html.escape

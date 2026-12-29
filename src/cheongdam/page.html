@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>청담 르엘 3D 모형 (비공식)</title>
+<meta name="claude:search" content="청담 르엘 3D 모델하우스 (청담삼익 재건축). 9개 동 1,261세대 단지 외관과 한강·청담대교, 색과 무늬를 바꾸는 옥상 미디어파사드 야간 조명, 동·호·층 배치표와 분양 구분, 59A·59B·84A·84B·84C 세대 내부 걷기, 승강기를 불러 타고 지하 4층~지상 35층 오가기.">
+<style>
+@font-face{font-family:"Gowun Batang";src:url(data/gowun.woff2) format("woff2");font-display:swap}
+:root{--panel:#fbf9f5;--acc:#8c6a45;--top:max(env(safe-area-inset-top,0px),var(--st,0px));--ink:#26231f;--sub:#6f675d;--line:#26231f1f;--paper:#fbf9f5f2;--brz:#8c6a45;--on:#2f2a25;--safe:env(safe-area-inset-bottom,0px);--ui:"Apple SD Gothic Neo","Pretendard Variable",Pretendard,-apple-system,"Noto Sans KR",sans-serif;--ser:"Gowun Batang","Nanum Myeongjo","Apple Myungjo",serif;color-scheme:light}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#d2d1cc;color:var(--ink);font:15px/1.5 var(--ui);overscroll-behavior:none}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer}
+[hidden]{display:none!important}
+:focus-visible{outline:2px solid var(--brz);outline-offset:2px}
+#gl{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block}
+.dot i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.chip.seg{border-radius:12px}
+#moon svg .sn{display:none}.night #moon svg .sn{display:inline}.night #moon svg .mn{display:none}.night #moon{background:#1c2540;color:#cfe0ff;border-color:#4d6bd0}
+.led{display:flex;flex-direction:column;gap:9px;flex:none;padding-top:9px;border-top:1px solid var(--line)}.led h3{margin:0;font-size:14px;font-weight:600}
+.cols{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center}.col{display:flex;align-items:center;gap:7px;font-size:13px;color:var(--sub)}
+.col input{width:44px;height:38px;padding:3px;border:1px solid var(--line);border-radius:12px;background:#fff;cursor:pointer}.col input::-webkit-color-swatch-wrapper{padding:0}.col input::-webkit-color-swatch{border:0;border-radius:8px}
+.sls{display:grid;grid-template-columns:1fr 1fr;gap:4px 16px}.sl{display:grid;gap:0;font-size:13px;color:var(--sub)}
+.night .lb.rm{color:#2a2622}
+#mini{position:fixed;right:14px;top:calc(66px + var(--top));border:0;background:#fbf9f5ee;color:#26231f;border-radius:14px;padding:5px 7px 7px;box-shadow:0 2px 14px #0003;z-index:2}#mini canvas{display:block}#minit{display:block;font-size:12px;line-height:1.5;font-weight:600;text-align:start;margin:0 0 3px 2px}
+.incar #nav{display:none}@media (max-width:819px){.incar #sheet{display:none}}
+/*@css lift/noir.css*/
+.home{display:none}header .cx{display:none}header.sw{cursor:pointer}header.sw h1::after{content:"";display:inline-block;width:7px;height:7px;margin:0 0 4px 8px;border:solid #6f675d;border-width:0 1.6px 1.6px 0;transform:rotate(45deg)}
+header.open .home,header.open .cx a{display:flex;align-items:center;min-height:42px;padding:0 12px;border-radius:10px;background:#fff;font-size:14px;font-weight:600;color:var(--ink);text-decoration:none}header.open{display:grid}header.open h1,header.open p{order:-1}header.open .home{margin-top:9px;background:var(--on);color:#fff}header.open .cx{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-top:5px}header.open .cx a[aria-current]{background:#eee6d9;color:var(--brz)}
+#labels{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+.lb{position:absolute;left:0;top:0;white-space:nowrap;visibility:hidden;border:0;background:none;padding:0;font-size:12px;line-height:18px;will-change:transform}
+.lb.bn{pointer-events:auto;background:#fffdf9e8;border-radius:9px;padding:1px 7px;font-weight:600;font-variant-numeric:tabular-nums;box-shadow:0 1px 4px #0003}
+.lb.pl{color:#fff;font-weight:600;text-shadow:0 0 3px #000a,0 1px 6px #0008}
+.lb.pl.s{font-weight:500;font-size:11.5px}
+.lb.pl.a{pointer-events:auto;background:#2f2a25e0;border-radius:9px;padding:2px 9px;text-shadow:none;color:#f3e4cd}
+.lb.rm{color:#2a2622;font-weight:600;font-size:11.5px;text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 5px #fff}
+header{position:fixed;left:8px;top:calc(9px + var(--top));background:#fbf9f5d9;border-radius:14px;padding:7px 13px 8px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+header h1{margin:0;font:400 19px/1.2 var(--ser);letter-spacing:-.01em;color:#221f1b}
+header p{margin:2px 0 0;font-size:11px;color:#3d3832}
+#tb{position:fixed;right:14px;top:calc(12px + var(--top));display:flex;gap:8px}
+#tb button{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--paper);display:grid;place-items:center;padding:0}
+#needle{width:26px;height:26px;display:block}
+#sheet{position:fixed;left:8px;right:8px;bottom:calc(62px + var(--safe));background:var(--paper);border:1px solid var(--line);border-radius:18px;box-shadow:0 8px 30px #0003;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);display:flex;flex-direction:column;max-height:min(39vh,340px)}
+#grip{border:0;background:none;padding:9px 16px 7px;text-align:left;display:grid;grid-template-columns:1fr auto;align-items:baseline;gap:0 10px;width:100%}
+#hd{font:400 19px/1.3 var(--ser)}
+#sub{grid-column:1;font-size:12.5px;color:var(--sub);font-variant-numeric:tabular-nums}
+#grip svg{grid-row:1/3;grid-column:2;align-self:center;transition:transform .2s;color:var(--sub)}
+.fold #grip svg{transform:rotate(180deg)}
+#body{overflow-y:auto;padding:2px 14px 14px;display:flex;flex-direction:column;gap:9px;overscroll-behavior:contain}
+.fold #body{display:none}
+.row{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 -14px;padding:1px 14px;flex:none}
+.row::-webkit-scrollbar{display:none}
+.chip{flex:none;min-height:38px;padding:0 14px;border-radius:19px;border:1px solid var(--line);background:#fff;font-size:14px;font-weight:500;white-space:nowrap}
+.chip.sm{padding:0 11px;font-size:13px}
+.chip small{color:var(--sub);font-size:11.5px;font-variant-numeric:tabular-nums}
+.chip.on{background:var(--on);border-color:var(--on);color:#fff}.chip.on small{color:#e4dccf}
+.chip.ac{border-color:#8c6a4577}.chip.go{background:var(--brz);border-color:var(--brz)}
+.sun{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;flex:none}
+.sun output{font-variant-numeric:tabular-nums;font-size:13px;color:var(--sub);min-width:38px}
+input[type=range]{width:100%;accent-color:var(--brz);height:32px}
+.leg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;flex:none}.leg i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+.pick{display:flex;align-items:center;gap:10px;flex:none;min-height:40px;font-size:13.5px}.pick b{display:block;font-weight:600}.pick span{color:var(--sub);flex:1}.pick em{font-style:normal;color:var(--sub);font-size:12.5px}
+.pick b+span{flex:1}
+.tbl{display:grid;grid-template-columns:26px repeat(var(--n),minmax(46px,1fr));gap:2px;font-size:11px;font-variant-numeric:tabular-nums;overflow-x:auto;flex:none}
+.tbl i{font-style:normal;text-align:center;color:var(--sub);line-height:26px}.tbl .f{text-align:right;padding-right:5px}
+.tbl .c{border:0;height:26px;border-radius:4px;color:#fff;padding:0;font-size:11px;font-weight:600;text-shadow:0 0 2px #0007}.tbl .c.on{outline:3px solid #f08a1c;outline-offset:-1px}
+.loc{display:flex;gap:6px;flex:none;flex-wrap:wrap}.loc select{height:38px;border-radius:12px;border:1px solid var(--line);background:#fff;padding:0 8px;font-size:14px}
+.spec{display:grid;grid-template-columns:repeat(auto-fit,minmax(92px,1fr));gap:8px 12px;margin:2px 0 0;flex:none}.spec dt{font-size:11.5px;color:var(--sub)}.spec dd{margin:0;font-weight:600;font-variant-numeric:tabular-nums}
+.note{margin:0;font-size:13.5px;max-width:62ch}.note.dim{color:var(--sub);font-size:12.5px}
+#nav{position:fixed;left:8px;right:8px;bottom:calc(8px + var(--safe));height:48px;display:grid;grid-template-columns:repeat(4,1fr);background:#2f2a25f2;border-radius:16px;padding:4px;gap:2px}
+#nav button{border:0;background:none;color:#d9d0c2;border-radius:12px;font-size:14.5px;font-weight:500}
+#nav button.on{background:#f3ece0;color:#26231f}
+body #stick{position:fixed;left:18px;bottom:calc(136px + var(--safe));display:flex;gap:14px;align-items:flex-end;pointer-events:none}
+#pad{width:112px;height:112px;border-radius:50%;background:#fffaf180;border:1px solid #fff9;touch-action:none;display:grid;place-items:center;pointer-events:auto;box-shadow:0 2px 14px #0002}
+#knob{width:46px;height:46px;border-radius:50%;background:#2f2a25d9}
+#updn{display:grid;gap:6px;pointer-events:auto}#updn button{width:44px;height:44px;border-radius:14px;border:1px solid #fff9;background:#fffaf1b0;font-size:18px;touch-action:none}
+body:not(.fold) #stick{bottom:calc(min(39vh,340px) + 80px + var(--safe))}
+#toast{position:fixed;left:50%;top:88px;transform:translate(-50%,-8px);opacity:0;transition:.2s;background:#2f2a25e6;color:#fff;border-radius:12px;padding:7px 14px;font-size:14px;pointer-events:none;white-space:nowrap}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+dialog{border:0;border-radius:20px;padding:22px 20px;max-width:560px;width:calc(100% - 28px);max-height:82vh;background:#fbf9f5;color:var(--ink);font-size:14px;line-height:1.6}
+dialog h2:focus{outline:none}dialog::backdrop{background:#0006}
+dialog h2{font:400 21px/1.3 var(--ser);margin:0 0 8px}dialog h3{font-size:14px;margin:16px 0 4px}dialog p{margin:0 0 8px}dialog ul{margin:0;padding-left:18px}dialog li{margin:3px 0}
+#load{position:fixed;inset:0;background:#2a2621;color:#efe6d8;display:grid;place-content:center;text-align:center;gap:14px;transition:opacity .7s;z-index:9}
+#load.off{opacity:0;pointer-events:none}
+#load h1{margin:0;font:400 30px/1.2 var(--ser)}#load .ap{font-size:14px;font-weight:600;color:#c7a071!important}#load p{margin:0;font-size:13px;color:#bfb3a1;max-width:30ch}
+#load.bad i{visibility:hidden}#load p{padding:0 28px;word-break:keep-all}#load i{display:block;height:2px;background:#ffffff26;width:200px;margin:auto}#bar{display:block;height:2px;width:4%;background:#c7a071;transition:width .3s}
+@media (min-width:820px){#sheet{left:16px;right:auto;width:392px;bottom:16px;top:84px;max-height:none;height:fit-content;max-height:calc(100vh - 100px)}#nav{left:50%;right:auto;transform:translateX(-50%);width:420px;bottom:16px}body:not(.fold) #stick,body #stick{left:auto;right:28px;bottom:28px;flex-direction:row-reverse}header{left:16px;top:12px}header h1{font-size:21px}.row{flex-wrap:wrap}}
+@media (max-height:480px) and (orientation:landscape){#sheet{left:8px;right:auto;width:330px;top:8px;bottom:8px;max-height:none}#nav{left:auto;right:8px;width:320px}header{left:auto;right:118px}header p{display:none}body:not(.fold) #stick,body #stick{left:auto;right:16px;bottom:70px;flex-direction:row-reverse}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="gl" aria-label="3D 모형"></canvas>
+<div id="labels"></div>
+<header><h1>청담 르엘</h1><p>자료로 세운 비공식 모형</p></header>
+<div id="tb"><button id="moon" aria-pressed="false" aria-label="밤으로 보기"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path class="mn" d="M16.5 12.2A7 7 0 0 1 7.8 3.5a7 7 0 1 0 8.7 8.7z"/><g class="sn"><circle cx="10" cy="10" r="3.4"/><path d="M10 2v1.6M10 16.4V18M2 10h1.6M16.4 10H18M4.3 4.3l1.2 1.2M14.5 14.5l1.2 1.2M4.3 15.7l1.2-1.2M14.5 5.5l1.2-1.2"/></g></svg></button><button id="compass" aria-label="북쪽 보기"><svg id="needle" viewBox="0 0 26 26"><path d="M13 3l4 10h-8z" fill="#b8442f"/><path d="M13 23l4-10h-8z" fill="#8d857a"/></svg></button><button id="info" aria-label="이 모형에 대하여"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="10" cy="10" r="8"/><path d="M10 9v5M10 6v.01"/></svg></button></div>
+<button id="mini" hidden aria-expanded="false" aria-label="이 층의 작은 지도. 누르면 커집니다"><span id="minit"></span><canvas></canvas></button>
+<div id="call" hidden role="group" aria-label="승강기 부르기"><button data-call="1" aria-label="위로 부르기"><svg viewBox="0 0 24 24"><path d="M4 16L12 8l8 8"/></svg></button><button data-call="-1" aria-label="아래로 부르기"><svg viewBox="0 0 24 24"><path d="M4 8l8 8 8-8"/></svg></button></div>
+<div id="cop" hidden tabindex="-1" role="group" aria-label="승강기 층 버튼"></div>
+<div id="stick" hidden><div id="pad" aria-label="이동"><div id="knob"></div></div><div id="updn"><button id="up" aria-label="위로">↑</button><button id="dn" aria-label="아래로">↓</button></div></div>
+<section id="sheet"><button id="grip"><span id="hd"></span><span id="sub"></span><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7l5 5 5-5"/></svg></button><div id="body"></div></section>
+<nav id="nav"><button data-l="site">단지</button><button data-l="bldg">동</button><button data-l="floor">층·승강기</button><button data-l="unit">세대</button></nav>
+<div id="toast" role="status"></div>
+<dialog id="about"><h2 tabindex="-1" autofocus>도면 근거</h2>
+<p>첨부된 배치도, 단위세대 평면, 동호배치표, 분양면적표, 조감도와 야경 사진을 보고 만든 개인 모형입니다. 조합이나 시공사의 공식 자료가 아니며, 청약이나 계약의 근거로 쓸 수 없습니다. 상표와 로고는 넣지 않았습니다.</p>
+<h3>자료 그대로 옮긴 것</h3><ul><li>9개 동의 자리와 방향, 호 라인별 층수와 평형(1,261세대)</li><li>59A·59B·84A·84B·84C의 벽·문·창·방 크기와 가구 자리</li><li>일반분양 149세대와 임대 144세대의 층·호, 전용·공급·계약면적</li><li>작은도서관-2(102동 34층), 청소년도서관(108동 2층), 경로당-2(108동 34층), 27·28층 그린테라스의 자리</li></ul>
+<h3>아직 평면이 없는 것</h3><ul><li>49(임대), 97A·97B·97C·97D, 111A·111B·111C, 136A·136B, 151, 펜트하우스 172·200·202·218. 배치도에서 잰 외곽선에 창과 현관을 어림해 빈 집으로 두었습니다</li></ul>
+<h3>추정한 것</h3><ul><li>층고 3.05m, 1층 4.8m, 세대 천장고</li><li>승강기홀·계단·승강로의 치수와 대수, 1층 로비, 지하주차장(모식)</li><li>외장의 색과 줄눈, 옥상 구조물의 높이(조감도와 야경 사진을 보고 나눔)</li><li>야간 조명의 무늬와 움직임. 색은 야경 사진을 따르고, 무늬는 직접 바꿀 수 있습니다</li><li>주변 건물과 도로, 강 건너 풍경(위치도를 보고 자리만 채운 모식)</li></ul>
+<h3>승강기</h3><p>실제 승강기 영상을 보고 새로 그렸습니다. 도착음과 부르고 타는 순서는 이 앱의 다른 단지와 같습니다.</p>
+<h3>세대수에 대하여</h3><p>자료마다 조합원·임대 세대수가 다릅니다(조합 968·임대 144 / 조합 944·임대 168). 이 모형은 동호배치표를 센 수와 맞는 앞의 것을 따랐습니다.</p>
+<p><button class="chip" data-x>닫기</button></p></dialog>
+<div id="load"><h1>청담 르엘</h1><p id="lp">9개 동과 한강을 세우는 중입니다</p><i><span id="bar"></span></i></div>
+<script>{const f=e=>{const l=document.getElementById('load');if(!l.classList.contains('off')){document.getElementById('lp').textContent='3D 화면을 열지 못했습니다. 새로고침해 주세요. (WebGL을 지원하는 브라우저가 필요합니다)';l.classList.add('bad')}};addEventListener('error',e=>{if(!e.target.tagName||e.target.type==='module')f()},true);addEventListener('unhandledrejection',f)}</script>
+<script type="module" src="app.js"></script>
+</body>
+</html>
