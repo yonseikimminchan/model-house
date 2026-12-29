@@ -233,8 +233,8 @@ export const CR = {
   102: { r: [32.7, 12.9, 49.9, 26.4], side: 'N', hi: 8.6, lo: 3.6, base: [32.3, 11.9, 51, 27.2], box: [34.5, 26.4, 47.5, 36.6], v: [[49.55, 24.45], [25.1, 9.85]] },
   108: { r: [37.6, 16.9, 48.2, 39.2], side: 'E', hi: 8.6, lo: 3.8, base: [36.6, 15.7, 49.6, 40.6], box: [33.8, 18.4, 37.6, 38], v: [[40.8, 15.6], [47.95, 40.7]] }
 };
-// 옥상 로고 자리: 크라운에서 가장 높은 앞면의 가운데. c 가운데, n 바깥쪽, r 오른쪽(밖에서 볼 때), w·h 넣을 수 있는 크기
-export const logoAt = b => { const B = byB[b], c = CR[b], [x0, z0, x1, z1] = c.r, N = c.side === 'N', p = N ? [(x0 + x1) / 2, z0 - .35] : [x1 + .35, (z0 + z1) / 2], o = B.W(0, 0), d = v => { const m = B.W(...v); return [m[0] - o[0], m[1] - o[1]]; }, n = d(N ? [0, -1] : [1, 0]), [x, z] = B.W(...p); return { c: [x, Y(36) + .3 + c.hi * .5, z], n, r: [n[1], -n[0]], w: (N ? x1 - x0 : z1 - z0) * .66, h: c.hi * .5 }; };
+// 옥상 로고 자리: 크라운에서 가장 높은 앞면. c 가운데, n 바깥쪽, r 오른쪽(밖에서 볼 때), w·h 넣을 수 있는 최대 크기, w0·h0 야경 사진에서 잰 크기(108동 면 폭의 58%, 크라운 높이의 38%, 밑에서 59% 높이. 두 동에 같은 크기로 달렸다)
+export const logoAt = b => { const B = byB[b], c = CR[b], [x0, z0, x1, z1] = c.r, N = c.side === 'N', p = N ? [(x0 + x1) / 2, z0 - .35] : [x1 + .35, (z0 + z1) / 2], o = B.W(0, 0), d = v => { const m = B.W(...v); return [m[0] - o[0], m[1] - o[1]]; }, n = d(N ? [0, -1] : [1, 0]), [x, z] = B.W(...p), W = N ? x1 - x0 : z1 - z0; return { c: [x, Y(36) + .3 + c.hi * .59, z], n, r: [n[1], -n[0]], w: W * .97, h: c.hi * .76, w0: 13, h0: c.hi * .38 }; };
 function crown(g, led, B, G) {
   const b = B.b, parapet = (r, h, col = WHI) => { const E = edges(r.P), y = Y(r.hi + 1); for (const e of E) { if (e.L < .3) continue; const um = e.L / 2, x = e.a[0] + e.r[0] * um + e.n[0] * .6, z = e.a[1] + e.r[1] * um + e.n[1] * .6; if (B.parts.some(q => q !== r && q.hi > r.hi && inP(q.P, x, z))) continue; const same = B.parts.some(q => q !== r && q.i !== r.i && q.hi === r.hi && inP(q.P, x, z)); if (!same) fr(g, e, um, e.L + .1, -.3, y, y + h, col); } };
   const tops = B.parts.filter(r => !r.m && !B.parts.some(q => q.i === r.i && q.lo > r.hi)).map(r => r.of?.[r.hi] ? { ...r, P: r.of[r.hi].P, o: r.of[r.hi] } : r); for (const r of tops) parapet(r, G === 'A' ? 1.5 : 1.3);

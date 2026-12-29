@@ -211,9 +211,9 @@ if(a==15)discard;if(c==15)C=0.;float e=clamp(fwidth(q.x)+fwidth(q.y),.25,3.);dif
     S.BLD.forEach((b, i) => { const B = S.byB[b], c = S.CR[b], y = S.Y(B.top + 1); let x = B.c[0], z = B.c[1], w = B.R * .5; if (c) { [x, z] = B.W((c.r[0] + c.r[2]) / 2, (c.r[1] + c.r[3]) / 2); w = 13; } this.u.uTw.value[i].set(x, z, w, y + 5); });
   }
   // 옥상 로고: 102·108동 크라운 앞면에 그림 한 장. pic(동) → 캔버스, 없으면 뺀다
-  setLogo(pic) {
+  setLogo(pic, size = 1) { // size 1: 사진에서 잰 크기
     for (const o of this.lg || []) { this.root.remove(o); o.material.map.dispose(); o.material.dispose(); } this.lg = []; if (!pic) return;
-    this.lgG ||= new T.PlaneGeometry(1, 1); for (const b of [102, 108]) { const cv = pic(b), q = S.logoAt(b), t = new T.CanvasTexture(cv); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; const k = Math.min(q.w / cv.width, q.h / cv.height), m = new T.Mesh(this.lgG, new T.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false, alphaTest: .02 })); m.scale.set(cv.width * k, cv.height * k, 1); m.position.set(...q.c); m.rotation.y = Math.atan2(q.n[0], q.n[1]); m.renderOrder = 5; this.root.add(m); this.lg.push(m); } this.logoLit();
+    this.lgG ||= new T.PlaneGeometry(1, 1); for (const b of [102, 108]) { const cv = pic(b), q = S.logoAt(b), t = new T.CanvasTexture(cv); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; const k = Math.min(Math.min(q.w0 / cv.width, q.h0 / cv.height) * size, q.w / cv.width, q.h / cv.height), m = new T.Mesh(this.lgG, new T.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false, alphaTest: .02 })); m.scale.set(cv.width * k, cv.height * k, 1); m.position.set(q.c[0], Math.min(q.c[1], q.c[1] + q.h * .53 - cv.height * k / 2), q.c[2]); m.rotation.y = Math.atan2(q.n[0], q.n[1]); m.renderOrder = 5; this.root.add(m); this.lg.push(m); } this.logoLit();
   }
   logoLit() { for (const o of this.lg || []) o.material.color.setScalar(this.u.uNight.value > 0 ? 2.1 : 1.15); }
   // 세대 불빛 표: 가로=라인 번호((동-100)*100+n), 세로=층. a 0 끔, 128 저마다, 255 켬. rgb가 0이면 저마다의 색
