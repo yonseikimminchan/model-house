@@ -90,7 +90,7 @@ function toComm(id, mode) {
   leave(); const q = CL.find(c => c.id === id); st.lv = 'comm'; st.comm = id; st.run = null; mode = q.sky ? 'walk' : mode || 'orbit'; st.mode = mode; const wd = !!q.sky, wl = mode === 'walk'; built = q.build(wl); view.walk = wl; view.sunN = false;
   view.show(built, built.plate, 'white', wd ? { x: 0, y: built.y, z: 0, world: true } : {}); view.root.visible = true; world.root.visible = wd; world.select(); if (wd) { world.hide(...built.hide); world.sky2.visible = !['cloud', 'bridge'].includes(id); view.mats.glass.opacity = .09; } if (view.top) view.top.visible = wl; $('#stick').hidden = !wl; if (wl) tuck(); const bb = built.plate.bb, w = (bb[2] - bb[0]) / 100, h = (bb[3] - bb[1]) / 100, cx = (bb[0] + bb[2]) / 200, cz = (bb[1] + bb[3]) / 200;
   if (wl) { const s = built.start; wk.x = s[0]; wk.z = s[1]; wk.a = s[2]; wk.y = (s[3] || 0) + 1.6; wk.p = s[4] ?? -.04; if (wd) view.fit(new V3(cx, built.y, cz), Math.min(60, Math.hypot(w, h) / 2 + 4)); }
-  else { const R = Math.hypot(w, h), a = innerWidth / innerHeight, f = (portrait() ? 40 : 30) * Math.PI / 360; Object.assign(cc, { th: .55, ph: .92, gt: null }); cc.d = Math.max(R * .42, R * .5 / a * .92) / Math.tan(f); cc.t.set(cx, 1, cz); cam.fov = portrait() ? 40 : 30; shift(); }
+  else { const R = Math.hypot(w, h), a = innerWidth / innerHeight, f = (portrait() ? 40 : 30) * Math.PI / 360; Object.assign(cc, { th: .55, ph: .92, gt: null }); cc.d = Math.max(R * .42, R * .5 / a * 1.04) / Math.tan(f); cc.t.set(cx, 1, cz); cam.fov = portrait() ? 40 : 30; shift(); }
   lens(); if (!wl) { cam.far = 1200; cam.updateProjectionMatrix(); } ui(); kick(1);
 }
 // ── 비행 ──
