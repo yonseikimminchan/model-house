@@ -64,7 +64,7 @@ export function floorPlate(b, f) {
       p.walls.push(...C.w1.flatMap(r => T.R.flatMap(q => isect(r, q))), ...p.ps.filter(near)); p.ps = p.ps.filter(r => !near(r)); for (const z of [dr, D[0] === 'h' ? [dr[0], dr[1] - 60, dr[2], 60] : [dr[0] - 60, dr[1], 60, dr[3]], ...(T.clr || [])]) { // 문과 그 앞을 비운다
         p.walls = p.walls.flatMap(w => cut(w, z)); p.ps = p.ps.flatMap(w => cut(w, z)); C.walls = C.walls.flatMap(w => cut(w, z)); C.w1 = C.w1.flatMap(w => cut(w, z)); C.ps = C.ps.flatMap(w => cut(w, z)); }
       p.ops.push([up ? 'Q' : 'T', ...D, '0', '-', '-', 1]); p.ter = T; p.slab.push(dr); p.roof.push(dr);
-      if (!up) { const cm = v => Math.round(v * 1000) / 10; p.tr = p.out = T.R; p.fl.push(['deck', '그린테라스', T.R]); p.slab.push(...T.R); p.f.push(...T.f); p.walls.push(...T.cols.map(([x, z]) => [cm(x - .35), cm(z - .35), 70, 70])); for (const e of T.open) p.R.push([[e.p, 0], [e.q, 0]].flatMap(([v]) => [cm(v[0] - e.n[0] * .12), cm(v[1] - e.n[1] * .12)])); }
+      if (!up) { const cm = v => Math.round(v * 1000) / 10; p.tr = p.out = T.R; p.fl.push(['deck', '그린테라스', T.R]); p.slab.push(...T.R); p.f.push(...T.f); p.walls.push(...T.cols.map(([x, z]) => [cm(x - S.CW), cm(z - S.CW), S.CW * 200, S.CW * 200])); for (const e of T.open) p.R.push([[e.p, 0], [e.q, 0]].flatMap(([v]) => [cm(v[0] - e.n[0] * .12), cm(v[1] - e.n[1] * .12)])); }
     }
   } else { p.walls.push(...C.w1); for (const e of S.ENT) if (e.b === b) { p.walls = p.walls.flatMap(w => cut(w, e.band)); C.w1 = C.w1.flatMap(w => cut(w, e.band)); p.ops.push(e.op.slice()); } }
   const core = [...C.hall, ...C.walls, ...C.ps, ...C.w1, ...C.ops.map(opRect), ...C.ev.map(e => e.slice(0, 4))]; p.slab.push(...core); p.roof.push(...core, ...C.st.map(e => e.slice(0, 4)));

@@ -30,6 +30,8 @@
 | 평면·층·배치 자료 | `<단지>/data/` |
 | 반포124의 커뮤니티 시설 | `banpo/comm.js`(수영장·볼링장·하늘층 등), `banpo/comm2.js`(피트니스·사우나·독서실·다이닝 등), 제목 글꼴 `banpo/data/gowun.woff2`(고운바탕, OFL, `lib/gowun-batang-OFL.txt`) |
 | 청담 르엘의 야간 조명 | 부위별 무늬는 `cheongdam/world.js`의 `LEDF`, 프리셋과 조절판은 `cheongdam/app.js`의 `PRE`·`ledBox`, 조명이 붙는 자리는 `cheongdam/site.js`의 `LED`. 세대 불빛은 `app.js`의 `winBox`·`winOn` |
+| 청담 르엘의 옥상 로고 자리 | 자리는 `cheongdam/site.js`의 `logoAt`, 그림을 고르고 넣고 빼는 것은 `app.js`의 `logoRow`. 그림은 저장소에 없고 쓰는 사람의 기기에만 남는다 |
+| 상태표시줄 자리의 색 | 청담 르엘·반포124의 `app.js`에 있는 `view.after`, 모양은 각 `page.html`의 `#sb` |
 | 청담 르엘의 1층·지하 출입구 | 자리는 `cheongdam/site.js`의 `ENT`, 바깥 모습은 같은 파일의 `ground`, 걸어 볼 때의 문과 지하 처마는 `cheongdam/build.js`의 `portal` |
 | 청담 르엘의 평면·배치 자료를 다시 뽑기 | `src/cheongdam/gen/`(도면 그림은 저장소에 없다) |
 | 오프라인·업데이트·설치 안내 | `web.js`, `sw.js`, `src/web.css`, `src/complex.css` |

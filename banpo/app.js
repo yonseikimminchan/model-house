@@ -119,6 +119,8 @@ function step(dt) {
   }
   return m;
 }
+// 상태표시줄 자리의 색: 그 바로 아래에 그려진 장면의 색을 가끔 읽어 맞춘다
+{ const TC = [...document.querySelectorAll('meta[name="theme-color"]')], sb = $('#sb'), px = new Uint8Array(4 * 8); let et = 0, ec = [-9, 0, 0]; if (TC.length) view.after = () => { const n = performance.now(); if (n - et < 300) return; et = n; const g = view.r.getContext(), W = cv.width, H = cv.height, y = Math.max(0, H - 2 - Math.round((sb?.offsetHeight || 0) * H / innerHeight)), c = [0, 0, 0]; for (const x of [.12, .3, .5, .7, .88]) { g.readPixels(Math.floor(W * x), y, 8, 1, g.RGBA, g.UNSIGNED_BYTE, px); for (let i = 0; i < 32; i++) if (i % 4 < 3) c[i % 4] += px[i] / 40; } if (c.every((v, i) => Math.abs(v - ec[i]) < 2)) return; ec = c; const s = c.map(v => Math.round(v)).join(); document.documentElement.style.setProperty('--sky', s); document.documentElement.style.backgroundColor = `rgb(${s})`; for (const m of TC) { m.removeAttribute('media'); m.content = `rgb(${s})`; } }; }
 function loop(t) {
   raf = 0; const gap = t - last, dt = Math.min(.05, gap / 1000 || .016); last = t; if (mv0 && gap < 400) { slow = gap > 42 ? slow + 1 : Math.max(0, slow - 2); if (slow > 14 && view.q > .55) { view.q *= .78; slow = 0; } } const m = step(dt) || t < moving || acts > 0; mv0 = m; if (m) { aim(); labels(); }
   if (!m && ocT) { occlude(); labels(); ocT = 0; } const more = view.frame(m); if (m || more) raf = requestAnimationFrame(loop); void labT;

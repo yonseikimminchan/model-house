@@ -185,6 +185,8 @@ function step(dt) {
   return m;
 }
 const alive = () => st.night && (st.lv === 'site' || st.lv === 'bldg') && !document.hidden && LED.some(o => o.on !== false && o.p > 0);
+// 상태표시줄 자리의 색: 그 바로 아래에 그려진 장면의 색을 가끔 읽어 맞춘다
+{ const TC = [...document.querySelectorAll('meta[name="theme-color"]')], sb = $('#sb'), px = new Uint8Array(4 * 8); let et = 0, ec = [-9, 0, 0]; if (TC.length) view.after = () => { const n = performance.now(); if (n - et < 300) return; et = n; const g = view.r.getContext(), W = cv.width, H = cv.height, y = Math.max(0, H - 2 - Math.round((sb?.offsetHeight || 0) * H / innerHeight)), c = [0, 0, 0]; for (const x of [.12, .3, .5, .7, .88]) { g.readPixels(Math.floor(W * x), y, 8, 1, g.RGBA, g.UNSIGNED_BYTE, px); for (let i = 0; i < 32; i++) if (i % 4 < 3) c[i % 4] += px[i] / 40; } if (c.every((v, i) => Math.abs(v - ec[i]) < 2)) return; ec = c; const s = c.map(v => Math.round(v)).join(); document.documentElement.style.setProperty('--sky', s); document.documentElement.style.backgroundColor = `rgb(${s})`; for (const m of TC) { m.removeAttribute('media'); m.content = `rgb(${s})`; } }; }
 function loop(t) {
   raf = 0; const gap = t - last, dt = Math.min(.05, gap / 1000 || .016); if (mv0 && gap < 400) { slow = gap > 42 ? slow + 1 : Math.max(0, slow - 2); if (slow > 14 && view.q > .55) { view.q *= .8; slow = 0; } } const m = step(dt) || t < moving || acts > 0, an = alive(); mv0 = m; if (!m && an && (skip ^= 1)) { raf = requestAnimationFrame(loop); return; } last = t; if (st.night) { world.u.uT.value = t / 1000 % 3600; world.pts.material.uniforms.uH.value = view.h * view.d * .5; } if (m) { aim(); labels(); where2(); }
   if (!m && ocT) { occlude(); labels(); ocT = 0; } const more = view.frame(m || an); if (m || more || an) raf = requestAnimationFrame(loop);
@@ -251,7 +253,7 @@ const winOf = fn => { let v = -1; for (let n = 0; n < CELL.length; n++) if (fn(C
 function winShow() { // 아래층부터 한 층씩 켠다
   winSet(() => true, 0, 1); const k = WS; let f = 0; const go = () => { if (WS !== k || !st.night) return; f++; CELL.forEach((q, n) => { if (q.f === f) WT.c[n] = 1; }); winOn(f < 35); if (f < 35) setTimeout(go, 85); else ui(); }; go();
 }
-const sws = (cur, fn) => { const w = el('div', 'sws'); for (const [n, a, c] of SWA) { const b = el('button', 'sw' + (cur?.toLowerCase() === a ? ' on' : '')); b.style.background = a; b.setAttribute('aria-label', n); b.title = n; b.onclick = () => fn(a, c); w.append(b); } return w; };
+const sws = (cur, fn) => { const w = el('div', 'sws'); for (const [n, a, c] of SWA) { const b = el('button', 'swt' + (cur?.toLowerCase() === a ? ' on' : '')); b.style.background = a; b.setAttribute('aria-label', n); b.title = n; b.onclick = () => fn(a, c); w.append(b); } return w; };
 const colIn = (v, t, inp, done) => { const l = el('label', 'col', `<span>${t}</span>`), i = el('input'); i.type = 'color'; i.value = v; i.oninput = () => inp(i.value); i.onchange = done; l.append(i); return l; };
 function winBox(w) {
   const all = winOf(() => true), D = v => `<i class="s${v}"></i>`, hit = fn => { if (st.solo) { const only = winOf(fn) === 1 && winOf(q => !fn(q)) === 0; winSet(() => true, 0, 1); if (!only) return winSet(fn, 1); return ui(); } winSet(fn, winOf(fn) === 1 ? 0 : 1); };
@@ -260,6 +262,25 @@ function winBox(w) {
   w.append(row((st.lw ? S.BLD.map(b => [`${b}동`, q => q.b === b]) : TY.map(t => [S.PHT[t] ? `${t} PH` : t, q => q.t === t])).map(([n, fn]) => { const v = winOf(fn), c = chip(D(v) + n, v === 1, () => hit(fn), 'sm dot lt'); c.setAttribute('aria-pressed', v === 1 ? 'true' : v === 0 ? 'false' : 'mixed'); return c; })));
   w.append(el('p', 'note dim', st.solo ? '누른 평형이나 동만 켜고 나머지는 끕니다.' : '누를 때마다 켜짐과 꺼짐이 바뀝니다. 반쯤 찬 점은 랜덤이거나 섞인 상태입니다.'));
   w.append(row(chip('자연스러운 색', WT.m === 'nat', () => { WT.m = 'nat'; winOn(); ui(); }, 'sm'), chip('평형마다 다른 색', WT.m === 'type', () => { WT.m = 'type'; winOn(); ui(); }, 'sm'), colIn(WT.col, '한 가지 색', v => { WT.col = v; WT.m = 'one'; winOn(); }, () => ui())), sws(WT.m === 'one' ? WT.col : null, a => { WT.col = a; WT.m = 'one'; winOn(); ui(); })); if (WT.m === 'type') w.append(legend());
+}
+// ── 옥상 로고 ── 102·108동 크라운 앞면. 그림은 쓰는 사람이 고르고 그 기기에만 남는다. 그림이 없으면 동 번호를 보여 준다
+const GK = 'mh-cheongdam-logo', LGO = { on: 0, img: '', tone: 1 }; let lgCv = null; try { Object.assign(LGO, JSON.parse(localStorage.getItem(GK) || '{}')); } catch { }
+const numCv = b => { const c = document.createElement('canvas'); c.width = 512; c.height = 220; const g = c.getContext('2d'); g.font = '600 200px Futura,"Century Gothic","Avenir Next",Montserrat,system-ui,sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#fff'; g.fillText(b, 256, 118); return c; };
+const cvOf = (w, h) => { const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(h)); return c; };
+function paintLogo() { world.setLogo(LGO.on ? b => { if (!lgCv) return numCv(b); const c = cvOf(lgCv.width, lgCv.height), g = c.getContext('2d'); g.drawImage(lgCv, 0, 0); if (LGO.tone) { g.globalCompositeOperation = 'source-in'; g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); } return c; } : null); kick(1); }
+const keepLogo = () => { try { localStorage.setItem(GK, JSON.stringify(LGO)); } catch { toast('그림이 커서 이 기기에 남기지 못했습니다'); } };
+const loadLogo = src => new Promise((ok, no) => { const m = new Image(); m.onload = () => ok(m); m.onerror = no; m.src = src; });
+async function pickLogo(f) { // 바탕이 막힌 그림은 네 귀퉁이 색을 바탕으로 보고 지운 뒤, 빈 가장자리를 잘라 낸다
+  const u = URL.createObjectURL(f); try {
+    const m = await loadLogo(u), k = Math.min(1, 900 / Math.max(m.width, m.height)), c = cvOf(m.width * k, m.height * k), g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(m, 0, 0, c.width, c.height); const W = c.width, H = c.height, D = g.getImageData(0, 0, W, H), d = D.data, at = (x, y) => (y * W + x) * 4, C = [at(1, 1), at(W - 2, 1), at(1, H - 2), at(W - 2, H - 2)].map(i => [d[i], d[i + 1], d[i + 2], d[i + 3]]);
+    if (C.every(q => q[3] > 240)) { const b = [0, 1, 2].map(i => C.reduce((s, q) => s + q[i], 0) / 4); for (let i = 0; i < d.length; i += 4) { const e = Math.hypot(d[i] - b[0], d[i + 1] - b[1], d[i + 2] - b[2]); d[i + 3] = Math.round(d[i + 3] * clamp((e - 26) / 90, 0, 1)); } g.putImageData(D, 0, 0); }
+    let x0 = W, y0 = H, x1 = -1, y1 = -1; for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (d[at(x, y) + 3] > 24) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); } if (x1 < x0) throw 0;
+    const w = x1 - x0 + 1, h = y1 - y0 + 1, q = Math.min(1, 640 / Math.max(w, h)), o = cvOf(w * q, h * q); o.getContext('2d').drawImage(c, x0, y0, w, h, 0, 0, o.width, o.height); lgCv = o; LGO.img = o.toDataURL('image/png'); LGO.on = 1; keepLogo(); paintLogo(); ui();
+  } catch { toast('이 그림은 읽지 못했습니다. PNG나 JPG로 골라 주세요'); } finally { URL.revokeObjectURL(u); }
+}
+function logoRow() {
+  const pick = () => { const i = el('input'); i.type = 'file'; i.accept = 'image/*'; i.onchange = () => i.files[0] && pickLogo(i.files[0]); i.click(); };
+  return row(chip(LGO.on ? '로고 빼기' : '로고 넣기', LGO.on, () => { LGO.on ^= 1; keepLogo(); paintLogo(); ui(); if (LGO.on && !lgCv) toast('동 번호를 넣었습니다. ‘그림 고르기’로 바꿀 수 있습니다'); }), ...(LGO.on ? [chip(lgCv ? '다른 그림' : '그림 고르기', 0, pick, 'ac'), ...(lgCv ? [chip('흰빛으로', LGO.tone, () => { LGO.tone ^= 1; keepLogo(); paintLogo(); ui(); }), chip('동 번호로', 0, () => { lgCv = null; LGO.img = ''; keepLogo(); paintLogo(); ui(); })] : [])] : []));
 }
 function ledBox() {
   const w = el('div', 'led'); w.append(row(chip('세대 불빛', !st.lt, () => { st.lt = 0; ui(); }, 'seg'), chip('옥상·외곽 조명', st.lt, () => { st.lt = 1; ui(); }, 'seg'))); if (!st.lt) { winBox(w); return w; }
@@ -290,6 +311,7 @@ function ui() {
   setHash(where()); document.body.dataset.lv = st.lv; document.body.dataset.mode = st.mode; $$('#nav button').forEach(b => b.classList.toggle('on', b.dataset.l === st.lv)); const p = $('#body'), hd = $('#hd'), sub = $('#sub'), k0 = st.lv + st.b + st.ty + st.mode, sc = p.scrollTop, same = p.dataset.k === k0; p.innerHTML = ''; p.dataset.k = k0; $('#updn').hidden = st.mode !== 'fly'; world.u.uMix.value = st.mix && (st.lv === 'site' || st.lv === 'bldg') ? 1 : 0;
   if (st.lv === 'site') {
     hd.textContent = st.night ? '단지 야경' : '단지 전경'; sub.textContent = '9개 동 · 1,261세대 · 지하 4층~지상 35층'; siteLabels(); p.append(row(Object.entries(VIEWS).map(([k, v]) => chip(v[0], st.v === k && st.mode === 'orbit', () => toSite(k))))); p.append(row(chip('비행', st.mode === 'fly' && !st.ground, () => st.mode === 'fly' && !st.ground ? toSite(null) : (st.ground = 0, toFly()), 'ac'), chip('산책', st.mode === 'fly' && st.ground, toStroll, 'ac'), chip('평형색', st.mix, () => { st.mix ^= 1; ui(); kick(); }), chip('이름표', st.lab, () => { st.lab ^= 1; ui(); kick(); })));
+    p.append(logoRow());
     if (st.mix) p.append(legend()); if (st.night) p.append(ledBox()); p.append(sunBox(), seasonRow());
   } else if (st.lv === 'bldg') bldgPanel(p, hd, sub); else if (st.lv === 'floor') floorPanel(p, hd, sub); else unitPanel(p, hd, sub);
   p.scrollTop = same ? sc : 0; for (const e of p.querySelectorAll('.row > .on')) { const q = e.parentElement; if (q.scrollWidth > q.clientWidth + 2) q.scrollLeft = e.offsetLeft - q.offsetLeft - (q.clientWidth - e.offsetWidth) / 2; } aim(); labels(); w2 = ''; where2();
@@ -329,8 +351,8 @@ const sheet = o => { document.body.classList.toggle('fold', !o); setTimeout(() =
 addEventListener('resize', () => { lens(); kick(1); }); document.addEventListener('visibilitychange', () => { if (!document.hidden) kick(); });
 const load = p => { $('#bar').style.width = Math.round(p * 100) + '%'; }, img = s => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = s; });
 async function boot() {
-  const [ground, around] = await Promise.all([img(D.img.ground), img(D.img.around)]); load(.15); await new Promise(r => setTimeout(r)); world = new World(view, { ground, around }, load); await world.build(); view.signs(signs()); winOn(1); world.setLed(LED); setNight(0);
-  window.__app = { D, view, st, world, cc, wk, S, toSite, toBldg, toFloor, toUnit, enterHome, toFly, toStroll, toEnt, free, setNight, jump, aim, labels, callLift, goLift, liftTick, ui, kick, fp: floorPlate, get LF() { return LF; }, get LS() { return LS; }, get LED() { return LED; }, set LED(v) { LED = v; world.setLed(v); }, get built() { return built; }, get plate() { return plate; }, step, loop, stop: () => { cancelAnimationFrame(raf); raf = 1; } };
+  const [ground, around] = await Promise.all([img(D.img.ground), img(D.img.around)]); load(.15); await new Promise(r => setTimeout(r)); world = new World(view, { ground, around }, load); await world.build(); view.signs(signs()); winOn(1); world.setLed(LED); if (LGO.img) try { const m = await loadLogo(LGO.img); lgCv = cvOf(m.width, m.height); lgCv.getContext('2d').drawImage(m, 0, 0); } catch { LGO.img = ''; } paintLogo(); setNight(0);
+  window.__app = { D, view, st, world, cc, wk, S, toSite, toBldg, toFloor, toUnit, enterHome, toFly, toStroll, toEnt, toTerr, free, setNight, jump, aim, labels, callLift, goLift, liftTick, ui, kick, fp: floorPlate, get LF() { return LF; }, get LS() { return LS; }, get LED() { return LED; }, set LED(v) { LED = v; world.setLed(v); }, get built() { return built; }, get plate() { return plate; }, step, loop, stop: () => { cancelAnimationFrame(raf); raf = 1; } };
   view.season = 1; if (!route()) { toSite('bird', 1); cc.d *= 1.35; cc.th -= .5; goto(VIEWS.bird[1]()); } addEventListener('hashchange', route); load(1); $('#load').classList.add('off'); setTimeout(() => { $('#load').hidden = true; }, 700);
 }
 boot().catch(e => { console.error(e); $('#lp').textContent = '3D 화면을 시작하지 못했습니다. ' + (e?.message || e); });
