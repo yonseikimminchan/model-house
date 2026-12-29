@@ -238,6 +238,7 @@ function leafOf(b, a, w, fn, o = {}) { const m = b.m, g = new Batch(b.cut); g.no
 export const slideOf = op => { const L = op[3] - op[2], n = L > 250 || op[9] === 2 ? 4 : 2, W = (L - 9) / n, a = 4.5; return { n, W, open: n === 4 ? [a + W, a + 3 * W] : op[9] === 0 ? [a, a + W] : [a + W, a + 2 * W] }; };
 const FRM = hex(0x4a4642), DOORC = hex(0xeae4da), STEEL = hex(0x5a4d42);
 let curt = 0;
+export const OPX = {}; // remodel.js가 더하는 문·창: (b, op, 폭, 두께, 문 위 벽)
 function opening(b, op, facK) {
   const [k, ax, q, r, b0, b1, side, he, sw] = op, L = (r - q) * CM, T = (b1 - b0) * CM, v = ax === 'v';
   // 지역 좌표: x=개구부를 따라, z=벽 두께 방향
@@ -254,7 +255,8 @@ function opening(b, op, facK) {
     for (let i = 0; i < n; i++) { const x0 = .02 + i * (L - .04) / n, x1 = .02 + (i + 1) * (L - .04) / n, zz = z + (slide ? (i % 2 ? .025 : -.025) : 0); if (i) b.box('metal', x0 - t / 2, y0, zz - .025, x0 + t / 2, y1, zz + .025, FR); b.box('glass', x0, y0 + .05, zz - .006, x1, y1 - .05, zz + .006, W1); }
   };
   const zr = side === '-' ? .02 : side === '+' ? T - .02 : m;
-  if (k === 'W' || k === 'F') { const wt = H - .08; lin(0, .06); lin(wt, H); frame(.06, wt, Math.max(2, Math.round(L / (k === 'F' ? 1.7 : 1.15))), 1); if (curt && side !== '0' && L > .9) { const zc = side === '-' ? T + .06 : -.06, sg = side === '-' ? 1 : -1, cw = Math.min(.42, L * .15); for (const e of [0, 1]) for (let i = 0, n = Math.round(cw / .05); i < n; i++) { const x = e ? L - (i + 1) * .05 : i * .05, dz = (i % 2) * .035 * sg; b.box('cloth', x, .015, Math.min(zc + dz - .02, zc + dz + .02), x + .052, H - .012, Math.max(zc + dz - .02, zc + dz + .02), hex(0xe4ddd0)); } } b.box('metal', 0, 1.08, zr - .012, L, 1.11, zr + .012, STL); }
+  if (op[9]?.win) OPX.win(b, op, L, T, lin); else if (OPX[k]) OPX[k](b, op, L, T, lin);
+  else if (k === 'W' || k === 'F') { const wt = H - .08; lin(0, .06); lin(wt, H); frame(.06, wt, Math.max(2, Math.round(L / (k === 'F' ? 1.7 : 1.15))), 1); if (curt && side !== '0' && L > .9) { const zc = side === '-' ? T + .06 : -.06, sg = side === '-' ? 1 : -1, cw = Math.min(.42, L * .15); for (const e of [0, 1]) for (let i = 0, n = Math.round(cw / .05); i < n; i++) { const x = e ? L - (i + 1) * .05 : i * .05, dz = (i % 2) * .035 * sg; b.box('cloth', x, .015, Math.min(zc + dz - .02, zc + dz + .02), x + .052, H - .012, Math.max(zc + dz - .02, zc + dz + .02), hex(0xe4ddd0)); } } b.box('metal', 0, 1.08, zr - .012, L, 1.11, zr + .012, STL); }
   else if (k === 'K') { lin(0, 1.05); lin(2.1, H); frame(1.05, 2.1, Math.max(2, Math.round(L / .8)), 1); b.box('stone2', .01, 1.05, 0, L - .01, 1.07, T, STO); }
   else if (k === '~') { lin(0, .28); lin(2.25, H); frame(.28, 2.25, Math.max(2, Math.round(L / 1.05)), 1); b.box('stone2', .01, .28, 0, L - .01, .3, T, STO); }
   else if (k === 'Q') { lin(H - .12, H); frame(0, H - .12, Math.max(2, Math.round(L / 1.55))); }
@@ -283,7 +285,7 @@ function opening(b, op, facK) {
     b.box('panel', 0, 0, -.012, .035, h, T + .012, fr); b.box('panel', L - .035, 0, -.012, L, h, T + .012, fr); b.box('panel', 0, h, -.012, L, h + .035, T + .012, fr);
     if (D) b.box('stone2', .035, 0, 0, L - .035, .02, T, STO);
     const hs = he === '+' ? -1 : 1, s = sw === '+' ? 1 : -1, w = L - .08, z = sw === '+' ? T : 0, a = D ? 1.2 : 1.42;
-    b.push([hs, 0, 0, s, he === '+' ? L - .04 : .04, z]); leafOf(b, a, w, g => { g.box('panel', 0, .012, -.02, w, h - .01, .02, c); for (const q2 of [-1, 1]) { g.box('panel', w - .13, .98, q2 * .03 - .008, w - .03, 1, q2 * .03 + .008, STL); g.cyl('panel', w - .04, q2 * .025, .02, .96, 1.02, STL, 10); } });
+    b.push([hs, 0, 0, s, he === '+' ? L - .04 : .04, z]); leafOf(b, a, w, g => { g.box('panel', 0, .012, -.02, w, h - .01, .02, c); if (op[9]?.in) g.box('panel', .001, .013, -.024, w - .001, h - .011, -.019, hex(0xd8d0be)); for (const q2 of [-1, 1]) { g.box('panel', w - .13, .98, q2 * .03 - .008, w - .03, 1, q2 * .03 + .008, STL); g.cyl('panel', w - .04, q2 * .025, .02, .96, 1.02, STL, 10); } });
     b.pop();
   }
   b.pop();
@@ -352,7 +354,7 @@ function deep(b, top, p) {
 }
 
 // ── 동(또는 세대) 한 층 전체 ──
-export { Batch, F as FURN, hex as HEX };
+export { Batch, F as FURN, hex as HEX, plant, leafOf };
 export function buildPlate(p, units, o) {
   seed = 7;
   H = p.H || 2.5; const cut = o.cut || H, b = new Batch(cut), fur = new Batch(cut), top = new Batch(99);
@@ -367,7 +369,7 @@ export function buildPlate(p, units, o) {
   const blocked = (x, z) => { const i = Math.round((x * 100 + px) / G), j = Math.round((z * 100 + pz) / G); return i < 0 || j < 0 || i >= gw || j >= gh ? 2 : wm[j * gw + i] || (bm ? bm[j * gw + i] : 0); };
   const ctx = { isWall: (x, z) => blocked(x, z) === 1, open: (x, z) => !!p.holes?.some(q => x * 100 > q[0] && x * 100 < q[0] + q[2] && z * 100 > q[1] && z * 100 < q[1] + q[3]) }; // 위가 뚫린 자리에는 천장등을 달지 않는다
 
-  for (const r of p.walls) { b.box('wall', r[0] * CM, 0, r[1] * CM, (r[0] + r[2]) * CM, H, (r[1] + r[3]) * CM, W1, 'cap'); b.box('panel', r[0] * CM - .009, 0, r[1] * CM - .009, (r[0] + r[2]) * CM + .009, .075, (r[1] + r[3]) * CM + .009, MIL); }
+  for (const r of p.walls) { b.box('wall', r[0] * CM, 0, r[1] * CM, (r[0] + r[2]) * CM, H, (r[1] + r[3]) * CM, W1, 'cap'); if (!r[4]) b.box('panel', r[0] * CM - .009, 0, r[1] * CM - .009, (r[0] + r[2]) * CM + .009, .075, (r[1] + r[3]) * CM + .009, MIL); }
   for (const r of p.ps) b.box('wall', r[0] * CM, 0, r[1] * CM, (r[0] + r[2]) * CM, H - .008, (r[1] + r[3]) * CM, W1, 'shaft');
   if (p.hall && o.ceiling) { // 승강기홀: 홀 쪽 벽면에 트래버틴 판, 천장에 검은 줄 홈
     const in1 = (x, z) => p.hall.some(q => x > q[0] && x < q[0] + q[2] && z > q[1] && z < q[1] + q[3]), S = 8;
@@ -407,24 +409,25 @@ export function buildPlate(p, units, o) {
     fur.push([M[0], M[1], M[2], M[3], M[4] * CM, M[5] * CM]);
     for (const s of u.st) { const [x, y, w, h, d, n] = s, k = d === 'E' || d === 'W'; fur.push([...ROT[d], (x + w / 2) * CM, (y + h / 2) * CM]); const WW = (k ? h : w) * CM, DD = (k ? w : h) * CM, y0 = s === u.st[1] ? n * .19 : 0; for (let i = 0; i < n + 1; i++) fur.box('oak', -WW / 2, y0 + i * .19, DD / 2 - (i + 1) * DD / (n + 1), WW / 2, y0 + (i + 1) * .19, DD / 2 - i * DD / (n + 1), OAK); fur.pop(); }
     for (const f of u.f) { furn(fur, f, ctx); if (f[0] !== 'rug' && f[0] !== 'shower') fill(fm, tr(f.slice(1, 5)), .7); }
+    if (u.deco) { for (const r of u.bk) fill(wm, tr(r), 1); if (o.ceiling) top.push([M[0], M[1], M[2], M[3], M[4] * CM, M[5] * CM]); u.deco(fur, o.ceiling ? top : null, !!o.ceiling); if (o.ceiling) top.pop(); }
     fur.pop();
     const c = p => apply(M, p[1], p[2]).map(v => v * CM), lab = [];
     for (const r of rooms) { const m = r.r.reduce((a, q) => q[2] * q[3] > a[2] * a[3] ? q : a); r.c = [(m[0] + m[2] / 2) * CM, (m[1] + m[3] / 2) * CM]; if (!r.n.includes('거실')) lab.push([r.n, ...r.c]); }
     u.t.forEach(t => lab.push([t[0], ...c(t)])); u.x.forEach(e => { if (u.x.some(o => o !== e && o[0] === e[0] && o[3] * o[4] > e[3] * e[4] && o[1] < e[1] + e[3] + 3 && e[1] < o[1] + o[3] + 3 && o[2] < e[2] + e[4] + 3 && e[2] < o[2] + o[4] + 3)) return; const q = tr(e.slice(1, 5)); lab.push([e[0], (q[0] + q[2] / 2) * CM, (q[1] + q[3] / 2) * CM]); }); u.z.forEach(e => { const q = tr(e.slice(1, 5)); lab.push([e[0], (q[0] + q[2] / 2) * CM, (q[1] + q[3] / 2) * CM]); });
     const out = []; for (const e of u.x) { const q = tr(e.slice(1, 5)), g = out.find(o => o.k === e[0] && o.r.some(z => z[0] < q[0] + q[2] + 3 && q[0] < z[0] + z[2] + 3 && z[1] < q[1] + q[3] + 3 && q[1] < z[1] + z[3] + 3)); if (g) g.r.push(q); else out.push({ k: e[0], r: [q] }); } // 바깥 공간: 이어진 바닥끼리 한 곳으로 센다
     for (const o of out) { const same = out.filter(q => q.k === o.k), m = o.r.reduce((a, q) => q[2] * q[3] > a[2] * a[3] ? q : a); o.n = same.length > 1 ? `${o.k} ${same.indexOf(o) + 1}` : o.k; o.a = o.r.reduce((s, q) => s + q[2] * q[3] / 1e4, 0); o.c = [(m[0] + m[2] / 2) * CM, (m[1] + m[3] / 2) * CM]; }
-    const main = u.t.find(t => t[0].includes('거실')) || [0, u.w / 2, u.h / 2]; U.push({ t, i: ui, rooms, out, lab, c: c(main) });
+    const main = u.t.find(t => t[0].includes('거실')) || [0, u.w / 2, u.h / 2]; U.push({ t, i: ui, own: !!u.deco, rooms, out, lab, c: c(main) });
   });
   for (const f of p.f) { furn(fur, f, ctx); if (f[0] !== 'lawn') fill(fm, f.slice(1, 5), .7); }
-  if (o.ceiling) { const hole = (x, z) => p.holes?.some(q => x > q[0] && x < q[0] + q[2] && z > q[1] && z < q[1] + q[3]); for (const r of p.cl || p.roof || p.slab) { const x0 = r[0] * CM, z0 = r[1] * CM, x1 = x0 + r[2] * CM, z1 = z0 + r[3] * CM; top.poly('ceil', [[x0, H, z0], [x1, H, z0], [x1, H, z1], [x0, H, z1]], [0, -1, 0], [[x0, z0], [x1, z0], [x1, z1], [x0, z1]]); }
+  if (o.ceiling) { const hole = (x, z) => p.holes?.some(q => x > q[0] && x < q[0] + q[2] && z > q[1] && z < q[1] + q[3]); for (const r of p.cl || p.roof || p.slab) { const x0 = r[0] * CM, z0 = r[1] * CM, x1 = x0 + r[2] * CM, z1 = z0 + r[3] * CM; top.poly(r[4] || 'ceil', [[x0, H, z0], [x1, H, z0], [x1, H, z1], [x0, H, z1]], [0, -1, 0], [[x0, z0], [x1, z0], [x1, z1], [x0, z1]]); }
     const spot = (x, z) => { top.box('metal', x - .055, H - .012, z - .055, x + .055, H - .001, z + .055, WHT); top.box('lite', x - .035, H - .016, z - .035, x + .035, H - .011, z + .035, W1); };
-    for (const u of U) for (const r of u.rooms) if (!r.k && !r.v) { const big = r.n.includes('거실') ? r.r.reduce((a, q) => q[2] * q[3] > a[2] * a[3] ? q : a) : null; for (const q of r.r) {
+    for (const u of U) if (!u.own) for (const r of u.rooms) if (!r.k && !r.v) { const big = r.n.includes('거실') ? r.r.reduce((a, q) => q[2] * q[3] > a[2] * a[3] ? q : a) : null; for (const q of r.r) {
       if (q[2] < 70 || q[3] < 70) continue; const x0 = q[0] * CM, z0 = q[1] * CM, x1 = x0 + q[2] * CM, z1 = z0 + q[3] * CM;
       if ((q === big || r.n === '침실1') && q[2] > 240 && q[3] > 240 && !p.holes?.some(z => q[0] < z[0] + z[2] - 5 && z[0] < q[0] + q[2] - 5 && q[1] < z[1] + z[3] - 5 && z[1] < q[1] + q[3] - 5)) { const w = q === big ? .55 : .4, y = H - .11; for (const [a, c, d, e] of [[x0, z0, x1, z0 + w], [x0, z1 - w, x1, z1], [x0, z0 + w, x0 + w, z1 - w], [x1 - w, z0 + w, x1, z1 - w]]) top.box('ceil', a, y, c, d, H - .003, e, W1); const i = w + .004; for (const [a, c, d, e] of [[x0 + i, z0 + i, x1 - i, z0 + i + .03], [x0 + i, z1 - i - .03, x1 - i, z1 - i], [x0 + i, z0 + i, x0 + i + .03, z1 - i], [x1 - i - .03, z0 + i, x1 - i, z1 - i]]) top.box('lite', a, H - .05, c, d, H - .02, e, W1); }
       const nx = Math.max(1, Math.round(q[2] / 170)), nz = Math.max(1, Math.round(q[3] / 170)); for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) if (!hole(q[0] + (i + .5) * q[2] / nx, q[1] + (j + .5) * q[3] / nz)) spot((q[0] + (i + .5) * q[2] / nx) * CM, (q[1] + (j + .5) * q[3] / nz) * CM); } }
     for (const q of p.hall || []) if (q[2] > 90 && q[3] > 90) { const v = q[3] > q[2], L = (v ? q[3] : q[2]) * CM, W = (v ? q[2] : q[3]) * CM, x0 = q[0] * CM, z0 = q[1] * CM, B = (k, a0, w0, a1, w1, y0, y1, col) => v ? top.box(k, x0 + w0, y0, z0 + a0, x0 + w1, y1, z0 + a1, col) : top.box(k, x0 + a0, y0, z0 + w0, x0 + a1, y1, z0 + w1, col); for (const t of W > 1.7 ? [.3, .7] : [.5]) { B('metal', .12, W * t - .03, L - .12, W * t + .03, H - .006, H - .001, hex(0x14120f)); for (let a = .5; a < L - .3; a += 1.15) B('lite', a - .035, W * t - .022, a + .035, W * t + .022, H - .012, H - .005, W1); } }
     for (const [m, , rs] of p.fl) if (rs !== p.hall && m !== 'deck' && m !== 'park' && m !== 'pvs') for (const q of rs) if (q[2] > 100 && q[3] > 100) for (let x = q[0] + 90; x < q[0] + q[2] - 40; x += 260) for (let z = q[1] + 70; z < q[1] + q[3] - 40; z += 260) top.box('lite', x * CM - .1, H - .02, z * CM - .1, x * CM + .1, H - .002, z * CM + .1, W1); }
-  return { doors: b.doors, arch: b.g, furn: fur.g, top: top.g, units: U, blocked, ao: aoMap(wm, fm, gw, gh), grid: { gw, gh, G, px, pz } };
+  return { lux: p.units.map(q => units[q[0]].lux).find(Boolean), doors: b.doors, arch: b.g, furn: fur.g, top: top.g, units: U, blocked, ao: aoMap(wm, fm, gw, gh), grid: { gw, gh, G, px, pz } };
 }
 
 // ── 복층 세대: 아래·위 층을 포개고 계단으로 잇는다. 뚫린 자리는 위층 도면의 빈 방(오픈·계단) ──

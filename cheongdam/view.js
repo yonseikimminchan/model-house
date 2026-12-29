@@ -50,6 +50,20 @@ export class View {
     this.pick = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshBasicMaterial({ color: 0xf08a1c, transparent: true, opacity: .34, depthWrite: false })); this.pick.visible = false; this.pick.renderOrder = 5; this.root.add(this.pick);
   }
   tex(c, sx, sy = sx) { const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(1 / sx, 1 / sy); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; }
+  addMat(k, o, floor) { const t = this.mats[k] = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .85, metalness: 0, ...o }); t.onBeforeCompile = s => this.patch(s, floor); t.customProgramCacheKey = () => floor ? 'f' : 'g'; return t; }
+  get THREE() { return THREE; }
+  // 거울: 가까이 있고 화면에 들어온 거울 하나만, 거울 뒤에서 본 장면을 따로 그려 비춘다
+  mirror(k, wave) { const m = this.mats[k] = new THREE.ShaderMaterial({ uniforms: { t: { value: null }, m: { value: new THREE.Matrix4() }, on: { value: 0 }, c: { value: new THREE.Color(.5, .49, .47) } }, vertexShader: 'uniform mat4 m;varying vec4 q;varying vec2 w;void main(){w=uv;q=m*modelMatrix*vec4(position,1.);gl_Position=projectionMatrix*viewMatrix*modelMatrix*vec4(position,1.);}', fragmentShader: `uniform sampler2D t;uniform float on;uniform vec3 c;varying vec4 q;varying vec2 w;void main(){vec2 p=q.xy/q.w;${wave ? 'float r=dot(w,w);p+=vec2(sin(w.y*4.2+w.x*2.6)*.05+w.x*.10*r,sin(w.x*5.1-w.y*2.2)*.045+w.y*.08*r);' : ''}vec3 a=min(texture2D(t,clamp(p,.002,.998)).rgb,vec3(6.));vec3 z=mix(c*(.7+.3*w.y),a*vec3(.93,.95,.94),on);${wave ? 'z*=.92+.22*sin(w.y*5.+w.x*7.);' : ''}gl_FragColor=vec4(z,1.);}` }); m.noShadow = 1; m.mir = 1; return m; }
+  reflect(live) {
+    const M = this.walk && this.mirs?.length ? this.mirs : null; if (!M) return; const V = THREE.Vector3, C = this.cam; C.updateMatrixWorld(); const eye = new V().setFromMatrixPosition(C.matrixWorld), fr = new THREE.Frustum().setFromProjectionMatrix(new THREE.Matrix4().multiplyMatrices(C.projectionMatrix, C.matrixWorldInverse)); let best = null, bd = 1e9;
+    for (const o of M) { const n = o.n.clone().transformDirection(o.M.matrixWorld), p = o.p.clone().applyMatrix4(o.M.matrixWorld), d = eye.clone().sub(p), f = d.dot(n), L = d.length(); o.u.on.value = 0; if (f < .05 || L > 8.5 || !fr.intersectsObject(o.M)) continue; if (L < bd) { bd = L; best = { o, n, p }; } } if (!best) return;
+    const { o, n, p } = best, W = Math.min(this.phone ? 640 : 1100, this.rt.width), X = Math.round(W * this.rt.height / this.rt.width); if (!this.mt || this.mt.width !== W || this.mt.height !== X) { this.mt?.dispose(); this.mt = new THREE.WebGLRenderTarget(W, X, { type: THREE.HalfFloatType, samples: 4 }); live = 1; }
+    o.u.t.value = this.mt.texture; o.u.on.value = 1; if (!live && this.mo === o) return; this.mo = o;
+    const c = this.mc ||= new THREE.PerspectiveCamera(), rf = v => v.sub(n.clone().multiplyScalar(2 * v.dot(n))), e = rf(eye.clone().sub(p)).add(p), look = rf(new V(0, 0, -1).transformDirection(C.matrixWorld)), up = rf(new V(0, 1, 0).transformDirection(C.matrixWorld)); c.position.copy(e); c.up.copy(up); c.lookAt(e.clone().add(look)); c.far = C.far; c.updateMatrixWorld(); c.projectionMatrix.copy(C.projectionMatrix); o.u.m.value.set(.5, 0, 0, .5, 0, .5, 0, .5, 0, 0, .5, .5, 0, 0, 0, 1).multiply(c.projectionMatrix).multiply(c.matrixWorldInverse);
+    // 거울 앞쪽만 남기는 비스듬한 자르기
+    const pl = new THREE.Plane().setFromNormalAndCoplanarPoint(n, p).applyMatrix4(c.matrixWorldInverse), k = new THREE.Vector4(pl.normal.x, pl.normal.y, pl.normal.z, pl.constant), E = c.projectionMatrix.elements, q = new THREE.Vector4((Math.sign(k.x) + E[8]) / E[0], (Math.sign(k.y) + E[9]) / E[5], -1, (1 + E[10]) / E[14]); k.multiplyScalar(2 / k.dot(q)); E[2] = k.x; E[6] = k.y; E[10] = k.z + 1; E[14] = k.w;
+    c.projectionMatrixInverse.copy(c.projectionMatrix).invert(); o.M.visible = false; this.r.setRenderTarget(this.mt); this.r.render(this.scene, c); o.M.visible = true;
+  }
   materials() {
     const m = {}, std = (k, o, floor) => { const t = m[k] = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .85, metalness: 0, ...o }); t.onBeforeCompile = s => this.patch(s, floor); t.customProgramCacheKey = () => floor ? 'f' : 'g'; return t; };
     std('wall', { color: 0xf5f1ea, roughness: .94 }); std('cap', { color: 0x4b4f50, roughness: .9 }); std('shaft', { color: 0xa9aca9, roughness: .95 }); std('conc', { color: 0xc9c8c2, roughness: .95 });
@@ -98,8 +112,9 @@ export class View {
   show(built, plate, facade, at = {}) {
     this.plate = plate; const wd = !!at.world; this.root.position.set(at.x || 0, at.y || 0, at.z || 0); this.root.rotation.y = at.rot || 0;
     this.clear();
-    this.facade(facade); const mk = (g, name) => { const G = new THREE.Group(); G.name = name; for (const k in g) { const s = g[k], B = new THREE.BufferGeometry(); B.setAttribute('position', new THREE.Float32BufferAttribute(s.p, 3)); B.setAttribute('normal', new THREE.Float32BufferAttribute(s.n, 3)); B.setAttribute('uv', new THREE.Float32BufferAttribute(s.u, 2)); B.setAttribute('color', new THREE.Float32BufferAttribute(s.c, 3)); B.setIndex(s.p.length / 3 > 65535 ? new THREE.Uint32BufferAttribute(s.i, 1) : new THREE.Uint16BufferAttribute(s.i, 1)); if (!this.mats[k]) console.warn('재질 없음', k); const M = new THREE.Mesh(B, this.mats[k] || this.mats.matte); M.castShadow = !this.mats[k]?.noShadow; M.receiveShadow = true; M.name = k; if (k === 'glass') M.renderOrder = 3; G.add(M); } this.root.add(G); return G; };
+    built.lux?.(this); this.facade(facade); const mk = (g, name) => { const G = new THREE.Group(); G.name = name; for (const k in g) { const s = g[k], B = new THREE.BufferGeometry(); B.setAttribute('position', new THREE.Float32BufferAttribute(s.p, 3)); B.setAttribute('normal', new THREE.Float32BufferAttribute(s.n, 3)); B.setAttribute('uv', new THREE.Float32BufferAttribute(s.u, 2)); B.setAttribute('color', new THREE.Float32BufferAttribute(s.c, 3)); B.setIndex(s.p.length / 3 > 65535 ? new THREE.Uint32BufferAttribute(s.i, 1) : new THREE.Uint16BufferAttribute(s.i, 1)); if (!this.mats[k]) console.warn('재질 없음', k); const M = new THREE.Mesh(B, this.mats[k] || this.mats.matte); M.castShadow = !this.mats[k]?.noShadow; M.receiveShadow = true; M.name = k; if (k === 'glass') M.renderOrder = 3; G.add(M); } this.root.add(G); return G; };
     this.arch = mk(built.arch, 'arch'); this.furn = mk(built.furn, 'furn'); this.top = mk(built.top, 'top'); this.doors = built.doors.map(d => { const o = { d, t: 1, G: mk(d.g, 'door') }; o.G.position.set(d.x, d.y || 0, d.z); this.poseDoor(o); return o; });
+    this.mirs = this.furn.children.filter(M => M.material.mir).map(M => { const P = M.geometry.attributes.position, N = M.geometry.attributes.normal; return { M, u: M.material.uniforms, n: new THREE.Vector3(N.getX(0), N.getY(0), N.getZ(0)), p: new THREE.Vector3(P.getX(0), P.getY(0), P.getZ(0)) }; }); this.mo = null;
     for (const m of this.top.children) { m.onBeforeShadow = (a, b, c, sc, g) => { if (sc === this.sky.shadow.camera) g.setDrawRange(0, 0); }; m.onAfterShadow = (a, b, c, sc, g) => g.setDrawRange(0, Infinity); }
     const y = -.29;
     this.ensureGround();
@@ -132,13 +147,14 @@ export class View {
     const c = this.skyU, mx = (o, a, b, f) => o.setRGB(a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, a[2] + (b[2] - a[2]) * f); mx(c.a.value, [.2, .42, .74], [.09, .1, .22], lit); mx(c.b.value, [.74, .83, .9], [.86, .5, .34], lit * day + lit * (1 - day) * .35); if (lit > .9 && day < .4) mx(c.b.value, [.5, .3, .26], [.1, .11, .2], 1 - day); c.s.value.copy(this.sv); c.g.value = on ? 1 : .25; if (this.fog) this.fog.color.copy(c.b.value);
     if (this.wu) { this.wu.uDay.value = this.day; this.wu.uLit.value = on ? lit : .12; }
     this.scene.background = W ? null : new THREE.Color(0xd6d8da); if (this.ground) this.ground.material.color.set(0xbcbdbe);
-    const nt = this.dark = !!this.nite, cu = this.skyU; cu.n.value = nt ? 1 : 0; this.u.in.value = nt && k ? .62 : 0; this.glow = nt ? k ? .35 : 1 : 0;
+    const nt = this.dark = !!this.nite, cu = this.skyU; cu.n.value = nt ? 1 : 0; this.u.in.value = nt && k ? this.ow ? .33 : .62 : k && this.ow ? .1 : 0; if (this.lux) { this.mats.glo.color.setScalar(nt ? 1.75 : 1); this.mats.pol.color.setScalar(nt ? 1.9 : 1); this.mats.ceil2.emissiveIntensity = nt ? .035 : .17; } this.glow = nt ? k ? .35 : 1 : 0;
     if (nt) { // 야간: 달빛은 약하게, 하늘은 도시 불빛이 비친 회남색
       this.sv = new THREE.Vector3(-.4, .8, -.45).normalize(); this.day = .05; this.lit = 1; this.sunI = .1; this.sun.color.setRGB(.62, .74, 1); this.skyI = .16; this.ambI = k ? .1 : .4; this.jit = .1; cu.a.value.setRGB(.006, .0088, .018); cu.b.value.setRGB(.034, .036, .05); cu.g.value = 0; if (this.fog) this.fog.color.setRGB(.024, .026, .036); if (this.wu) { this.wu.uDay.value = .04; this.wu.uLit.value = 1; } this.scene.background = W ? null : new THREE.Color(0x14171c); if (this.ground) this.ground.material.color.set(0x3a3d42); this.scene.environmentIntensity = k ? .1 : .05;
       if (!W && !k) { this.sunI = .5; this.skyI = .55; this.ambI = .5; this.u.in.value = .4; this.glow = .3; } } else this.scene.environmentIntensity = .22;
     if (this.wu) this.wu.uNight.value = nt ? 1 : 0; this.scene.fog && (this.scene.fog.near = nt ? 700 : 1300);
     this.rest(); this.dirty = true; this.n = 0;
   }
+  own(on) { on = !!on; if (on !== !!this.ow) { this.ow = on; this.lights(); } } // 밝게 꾸민 집 안에서는 벽을 조금 더 밝힌다
   place(l, d) { l.position.copy(this.center).addScaledVector(d, this.dist || 70); l.updateMatrixWorld(); l.shadow.needsUpdate = true; }
   rest() { // 움직일 때와 멈췄을 때 같은 밝기를 쓴다(확대·축소 때 빛이 튀지 않게)
     const k = this.walk; this.place(this.sun, this.sv); this.sun.intensity = this.sunI; this.sky.color.setRGB(...(k ? [1, .985, .955] : [.9, .95, 1])); this.place(this.sky, new THREE.Vector3(-.28, 1, .34).normalize()); this.sky.intensity = this.skyI;
@@ -151,12 +167,12 @@ export class View {
   invalidate(shadow) { this.dirty = true; this.n = 0; if (shadow) this.sun.shadow.needsUpdate = this.sky.shadow.needsUpdate = true; }
   frame(moving) { // true를 돌려주면 다음 프레임이 더 필요하다는 뜻
     this.size(); const r = this.r, q = this.quad;
-    if (moving || this.dirty) { if (!this.resting) this.rest(); this.cam.clearViewOffset(); this.cam.updateProjectionMatrix(); r.setRenderTarget(this.rt); r.render(this.scene, this.cam); this.n = 0; this.dirty = false; this.still = performance.now(); this.present(0); return true; }
+    if (moving || this.dirty) { if (!this.resting) this.rest(); this.cam.clearViewOffset(); this.cam.updateProjectionMatrix(); this.reflect(1); r.setRenderTarget(this.rt); r.render(this.scene, this.cam); this.n = 0; this.dirty = false; this.still = performance.now(); this.present(0); return true; }
     const mx = this.world ? this.phone ? 20 : 36 : this.max; if (this.n >= mx) return false;
     if (performance.now() - this.still < 260) return true;
     if (this.n === 0) { r.setRenderTarget(this.a1); this.blend.uniforms.a.value = this.rt.texture; this.blend.uniforms.b.value = this.rt.texture; this.blend.uniforms.w.value = 1; q.material = this.blend; r.render(this.qs, this.qc); if (!this.base || this.base.width !== this.rt.width || this.base.height !== this.rt.height) { this.base?.dispose(); this.base = this.a1.clone(); } r.setRenderTarget(this.base); r.render(this.qs, this.qc); }
     const i = this.n, W = this.rt.width, X = this.rt.height; this.sample(i); this.cam.setViewOffset(W, X, ((i * .7549) % 1) - .5, ((i * .5698) % 1) - .5, W, X);
-    r.setRenderTarget(this.rt); r.render(this.scene, this.cam);
+    this.reflect(!this.phone || i % 6 === 1); r.setRenderTarget(this.rt); r.render(this.scene, this.cam);
     const [src, dst] = i % 2 ? [this.a1, this.a0] : [this.a0, this.a1]; this.blend.uniforms.a.value = src.texture; this.blend.uniforms.b.value = this.rt.texture; this.blend.uniforms.w.value = 1 / (i + 1); q.material = this.blend; r.setRenderTarget(dst); r.render(this.qs, this.qc); this.acc = dst; this.n++;
     this.present(Math.min(1, Math.max(0, (this.n - 3) / (this.world && !this.walk ? 12 : 20)))); if (this.n >= mx) this.cam.clearViewOffset(); return this.n < mx;
   }

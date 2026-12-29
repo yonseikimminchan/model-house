@@ -2,6 +2,7 @@
 import { OPS, rectOf } from './build.js';
 import * as S from './site.js';
 import D from './data.js';
+import { RM, remodel } from './remodel.js';
 const UN = D.units, FL = { '+': 1, '-': -1 };
 export const M = L => { const u = UN[L[1]], m = OPS[L[2]](u.w, u.h); return [m[0], m[1], m[2], m[3], m[4] + L[3], m[5] + L[4]]; };
 export const opRect = o => o[1] === 'h' ? [o[2], o[4], o[3] - o[2], o[5] - o[4]] : [o[4], o[2], o[5] - o[4], o[3] - o[2]];
@@ -14,6 +15,7 @@ export const hasBal = (b, i, f) => !!BALC[`${b}-${i}`]?.includes(f);
 for (const [t, w] of [['84C', 'h'], ['84B', 'v']]) { // 발코니가 있는 변형: 침실2 창이 드나드는 유리문이 된다
   const u = UN[t], [x, y, W, H] = u.bal, j = u.ops.findIndex(o => o[0] === 'W' && o[1] === w && (w === 'h' ? o[2] > x - 30 && o[3] < x + W + 30 && o[6] === '+' : o[2] > y - 30 && o[3] < y + H + 30)); const ops = u.ops.map((o, i) => i === j ? ['T', ...o.slice(1, 9), 1] : o); UN[t + '@'] = { ...u, ops, x: [['개방형 발코니', x, y, W, H, 'tile']], rail: w === 'h' ? [[x, y, x, y + H], [x + W, y, x + W, y + H], [x, y + H, x + W, y + H]] : [[x, y, x + W, y], [x, y + H, x + W, y + H], [x, y, x, y + H]] };
 }
+remodel(UN); // 102동 3303호만 쓰는 평면
 const slabOf = u => [...u.walls, ...u.shafts, ...u.rooms.filter(r => r.m !== 'void').flatMap(r => r.r), ...u.ops.map(opRect)];
 const railsOf = (u, m) => u.rail.map(g => { const a = rectOf(m, [Math.min(g[0], g[2]), Math.min(g[1], g[3]), Math.abs(g[2] - g[0]), Math.abs(g[3] - g[1])]); return [a[0], a[1], a[0] + a[2], a[1] + a[3]]; });
 // 외곽선만 남긴 빈 집: 펜트하우스가 평면이 있는 라인 위에 놓일 때 쓴다
@@ -25,7 +27,7 @@ function shell(t) {
   for (let j = 0; j + 1 < Y.length; j++) { let s = -1; for (let i = 0; i < X.length; i++) { const on = i + 1 < X.length && ins((X[i] + X[i + 1]) / 2, (Y[j] + Y[j + 1]) / 2) && !inW((X[i] + X[i + 1]) / 2, (Y[j] + Y[j + 1]) / 2); if (on && s < 0) s = i; if (!on && s >= 0) { R.push([X[s], Y[j], X[i] - X[s], Y[j + 1] - Y[j]]); s = -1; } } }
   let L = W; for (const o of ops) L = L.flatMap(w => cut(w, opRect(o))); UN[k] = { ...u, walls: L, shafts: [], ops, rooms: [{ n: '평면 자료 대기', m: 'conc2', r: R, a: R.reduce((a, q) => a + q[2] * q[3], 0) / 1e4 }], f: [], x: [], z: [], k: [], rail: [], st: [], t: [], sh: 1 }; return k;
 }
-export const typeAt = (b, i, f) => { const L = S.DATA.B[b].L.find(l => l[0] === i), q = S.partAt(b, i, f); if (q?.k === 3) return S.PHT[q.t].pl[f][0]; if (q?.k === 1 && !UN[L[1]].sh) return shell(L[1]); return hasBal(b, i, f) ? L[1] + '@' : L[1]; };
+export const typeAt = (b, i, f) => { const L = S.DATA.B[b].L.find(l => l[0] === i), q = S.partAt(b, i, f); if (q?.k === 3) return S.PHT[q.t].pl[f][0]; if (q?.k === 1 && !UN[L[1]].sh) return shell(L[1]); if (b === RM.b && i === RM.i && f === RM.f && !RM.old) return RM.t; return hasBal(b, i, f) ? L[1] + '@' : L[1]; };
 // 그 층에서 라인 자리에 놓이는 평면: [호, 타입, 방향, X, Z]. 펜트하우스는 제 자리를 따로 갖는다
 export const placeOf = (b, L, f) => { const q = S.partAt(b, L[0], f); return q?.k === 3 ? [L[0], ...S.PHT[q.t].pl[f]] : [L[0], typeAt(b, L[0], f), ...L.slice(2, 5)]; };
 // 복층 200: 아래층 계단 자리에 꺾인 계단을 놓고, 위층 바닥을 그만큼 튼다
@@ -53,7 +55,7 @@ export function floorPlate(b, f) {
   const T = f > 1 ? S.terrAt(b, f) : null, up = T && f > T.lo; if (T) C.hall = C.hall.filter(r => !T.give.some(g => g[0] === r[0] && g[1] === r[1]));
   const p = { t: '', H: 2.5, solid: 0, clad: f >= 1, out: [], units: [], fl: [['stone', '승강기홀', C.hall]], hall: C.hall, ev: C.ev, st: C.st, ps: [], g: [], v: [], R: [], f: [], ops: C.ops.map(o => o.slice()), walls: [], fac: [], voids: [], rails: [], steps: [], slab: [], roof: [], no: [], pt: [] };
   if (f > 1) {
-    const UW = [], jf = []; for (const L0 of on) { const L = placeOf(b, L0, f), t = L[1], u = UN[t], m = M(L), tr = r => rectOf(m, r), q = S.partAt(b, L[0], f); p.units.push([t, L[2], L[3], L[4]]); p.no.push(L[0]); p.pt.push(q); UW.push(u.walls.map(tr)); p.ops.push(...u.ops.map(o => opT(m, o))); const s = slabOf(u).map(tr); p.roof.push(...s); p.slab.push(...s, ...u.x.map(e => tr(e.slice(1, 5)))); p.rails.push(...railsOf(u, m)); p.voids.push(...u.rooms.filter(r => r.m === 'void').flatMap(r => r.r).map(tr)); if (t === '200') { p.dup = duplex(L[2], L[3], L[4], S.PHT[200].pl[35]); p.steps = p.dup.steps; } }
+    const UW = [], jf = []; for (const L0 of on) { const L = placeOf(b, L0, f), t = L[1], u = UN[t], m = M(L), tr = r => rectOf(m, r), q = S.partAt(b, L[0], f); p.units.push([t, L[2], L[3], L[4]]); p.no.push(L[0]); p.pt.push(q); UW.push(u.walls.map(r => r[4] ? [...tr(r), 1] : tr(r))); if (u.nocl) { p.nocl = u.nocl.map(tr); } p.ops.push(...u.ops.map(o => opT(m, o))); const s = slabOf(u).map(tr); p.roof.push(...(u.nocl ? s.map(r => [...r, 'ceil2']) : s)); p.slab.push(...s, ...u.x.map(e => tr(e.slice(1, 5)))); p.rails.push(...railsOf(u, m)); p.voids.push(...u.rooms.filter(r => r.m === 'void').flatMap(r => r.r).map(tr)); if (t === '200') { p.dup = duplex(L[2], L[3], L[4], S.PHT[200].pl[35]); p.steps = p.dup.steps; } }
     p.pt.forEach((q, i) => { if (q.k === 1) for (let j = 0; j < i; j++) if (p.pt[j].t === q.t) [UW[j], UW[i]] = join(UW[j], UW[i], jf); }); p.walls.push(...UW.flat());
     { const Z = p.ops.filter(o => o[0] === 'E').map(o => { const r = opRect(o), i = o[1] === 'h' ? 1 : 0; r[i] -= 25; r[2 + i] += 50; r[1 - i] += 1; r[3 - i] -= 2; return r; }), clr = L => Z.reduce((a, z) => a.flatMap(w => cut(w, z)), L); p.walls.push(...clr(C.walls)); p.ps.push(...clr(C.ps)); } // 현관문 앞에 걸친 얇은 벽은 비운다
     if (jf.length) p.fl.push(['conc2', '평면 자료 대기', jf]);
@@ -73,6 +75,7 @@ export function floorPlate(b, f) {
   if (f === 1) { // 1층: 홀 밖은 돌 기둥이 선 필로티. 걸어서 드나든다
     const h = C.hall.reduce((a, q) => q[2] * q[3] > a[2] * a[3] ? q : a), bad = (x, y) => EN.some(e => x < e.band[0] + e.band[2] + 60 && e.band[0] - 60 < x + 44 && y < e.band[1] + e.band[3] + 60 && e.band[1] - 60 < y + 44) || C.ev.some(r => x < r[0] + r[2] + 190 && r[0] - 190 < x + 44 && y < r[1] + r[3] + 190 && r[1] - 190 < y + 44) || C.st.some(r => x < r[0] + r[2] + 110 && r[0] - 110 < x + 44 && y < r[1] + r[3] + 110 && r[1] - 110 < y + 44); for (const [x, y] of [[h[0] + 14, h[1] + 14], [h[0] + h[2] - 58, h[1] + 14], [h[0] + 14, h[1] + h[3] - 58], [h[0] + h[2] - 58, h[1] + h[3] - 58]]) if (!bad(x, y)) p.f.push(['plant', x, y, 44, 44, 'N']);
     const cm = r => [Math.round(r[0] * 100), Math.round(r[1] * 100), Math.round((r[2] - r[0]) * 100), Math.round((r[3] - r[1]) * 100)]; p.tall = 3.5; p.pier = [...B.pier, ...B.mass].map(cm); p.foot = [...Object.values(B.base).map(o => o.ol), ...B.cores.map(c => c.lp)].flatMap(P => S.rectsOf(P)); p.foot = p.inn.reduce((L, z) => L.flatMap(r => cut(r, z)), p.foot); p.fl.push(['pvs', '필로티', p.foot, 1]); }
+  if (p.nocl) p.cl = p.nocl.reduce((L, z) => L.flatMap(r => r[4] ? cut(r, z).map(q => [...q.slice(0, 4), r[4]]) : cut(r, z)), p.roof); // 우물천장과 간접조명 홈은 따로 짓는다
   let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; for (const r of [...p.slab, ...(p.foot || []).map(r => [r[0] - 350, r[1] - 350, r[2] + 700, r[3] + 700])]) { x0 = Math.min(x0, r[0]); y0 = Math.min(y0, r[1]); x1 = Math.max(x1, r[0] + r[2]); y1 = Math.max(y1, r[1] + r[3]); } p.bb = [x0, y0, x1, y1]; p.w = x1 / 100; p.h = y1 / 100;
   cache.set(key, p); if (cache.size > 12) cache.delete(cache.keys().next().value); return p;
 }
@@ -93,5 +96,5 @@ function parking(p, B, C, f) { // 지하주차장(모식): 홀 문 밖으로 기
 }
 export function unitPlate(t, L) { // 세대 하나. 그 집이 놓인 방향 그대로
   const u = UN[t], op = L ? L[2] : 'I', m = OPS[op](u.w, u.h), tr = r => rectOf(m, r), T = Math.abs(m[1]) > .5, s = slabOf(u).map(tr); void T;
-  return { t, solid: 1, clad: 1, H: 2.5, out: [], w: (T ? u.h : u.w) / 100, h: (T ? u.w : u.h) / 100, units: [[t, op, 0, 0]], no: [L ? L[0] : 1], fl: [], ev: [], st: [], ps: [], g: [], v: [], R: [], f: [], ops: u.ops.map(o => opT(m, o)), walls: u.walls.map(tr), fac: [], voids: u.rooms.filter(r => r.m === 'void').flatMap(r => r.r).map(tr), rails: railsOf(u, m), steps: [], slab: [...s, ...u.x.map(e => tr(e.slice(1, 5)))], roof: s };
+  return { t, solid: 1, clad: 1, H: 2.5, out: [], w: (T ? u.h : u.w) / 100, h: (T ? u.w : u.h) / 100, units: [[t, op, 0, 0]], no: [L ? L[0] : 1], fl: [], ev: [], st: [], ps: [], g: [], v: [], R: [], f: [], ops: u.ops.map(o => opT(m, o)), walls: u.walls.map(r => r[4] ? [...tr(r), 1] : tr(r)), fac: [], voids: u.rooms.filter(r => r.m === 'void').flatMap(r => r.r).map(tr), rails: railsOf(u, m), steps: [], slab: [...s, ...u.x.map(e => tr(e.slice(1, 5)))], roof: s };
 }
